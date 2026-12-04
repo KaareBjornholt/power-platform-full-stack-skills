@@ -1,6 +1,6 @@
 name: ux-designer-eval
 description: The UX Designer designs the user-facing structure from a brief — judged against authoritative UX/wireframe patterns (LLM-judge).
-skill: "[Power Platform] UX Designer"
+skill: "ux-designer"
 schemaVersion: "1.2"
 version: "1.0"
 

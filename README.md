@@ -1,10 +1,12 @@
-# Power Platform Skills for GitHub Copilot
+# Power Platform Skills for Claude Code
 
-**Version: 1.0.3**
+**Version: 2.0.0**
 
-Skills and agents that give GitHub Copilot deep knowledge of the Microsoft Power Platform — planning, building, deploying, and testing Power Apps Code Apps, Dataverse schemas, and Power Pages code sites from VS Code.
+Skills and agents that give Claude Code deep knowledge of the Microsoft Power Platform — planning, building, deploying, and testing Power Apps Code Apps, Dataverse schemas, and Power Pages code sites.
 
-Skills are loaded automatically when relevant to your request, or invoked manually via `/skill-name` in chat. Each skill folder contains a `SKILL.md` with domain instructions and a `resources/` directory with reference docs loaded on demand.
+> This is a Claude Code port of Scott Durow's [power-platform-full-stack-skills](https://github.com/scottdurow/power-platform-full-stack-skills) for GitHub Copilot, based on its `v2-wip` branch. The skill content is his; this fork adapts the packaging, agents, and tool references to Claude Code.
+
+Skills are loaded automatically when relevant to your request, or invoked manually via `/skill-name`. Each skill folder contains a `SKILL.md` with domain instructions and a `resources/` directory with reference docs loaded on demand.
 
 ## Solution Architecture
 
@@ -176,60 +178,57 @@ Three skills split by *what* you're doing, not *which* product:
 
 ## Agents
 
-| Agent | Spawned By | Role |
+| Agent (`name`) | Spawned By | Role |
 | ----- | ---------- | ---- |
-| **Consultant** | — | Orchestrator — routes work to specialist agents |
-| **Data Modeler** | Consultant (via team-planning) | Designs Dataverse schemas |
-| **UX Designer** | Consultant (via team-planning) | Designs UI/UX, creates wireframes |
-| **Tester** | Consultant (via team-planning) | Test strategy and coverage |
-| **The Critic** | Consultant (via team-planning) | Challenges assumptions, finds blind spots |
-| **Developer** | Consultant | Autonomous implementation, browser testing, iteration |
-| **Code Reviewer** | Consultant, Developer | Code quality and security analysis |
-| **Solution Architect** | Consultant | System architecture design |
-| **Technical Writer** | Consultant | Documentation quality |
-| **ALM Engineer** | Consultant (via team-planning) | ALM strategy and deployment |
-| **Usability Engineer** | Tester | Conducts structured usability studies |
-| **Average User** | Usability Engineer | Simulates end-user for usability testing |
+| **Consultant** (`consultant`) | — | Orchestrator — routes work to specialist agents |
+| **Data Modeler** (`data-modeler`) | Consultant (via team-planning) | Designs Dataverse schemas |
+| **UX Designer** (`ux-designer`) | Consultant (via team-planning) | Designs UI/UX, creates wireframes |
+| **Tester** (`tester`) | Consultant (via team-planning) | Test strategy and coverage |
+| **The Critic** (`the-critic`) | Consultant (via team-planning) | Challenges assumptions, finds blind spots |
+| **Developer** (`developer`) | Consultant | Autonomous implementation, browser testing, iteration |
+| **Code Reviewer** (`code-reviewer`) | Consultant, Developer | Code quality and security analysis |
+| **Solution Architect** (`solution-architect`) | Consultant | System architecture design |
+| **Technical Writer** (`technical-writer`) | Consultant | Documentation quality |
+| **ALM Engineer** (`alm-engineer`) | Consultant (via team-planning) | ALM strategy and deployment |
+| **Usability Engineer** (`usability-engineer`) | Tester | Conducts structured usability studies |
+| **Average User** (`average-user`) | Usability Engineer | Simulates end-user for usability testing |
 
-## Handoffs
+## Next-step suggestions
 
-Agents support guided workflow transitions via handoff buttons that appear after a response completes:
+Claude Code has no handoff buttons. Instead, these agents end their response by suggesting the follow-up, which you (or the main session) can act on:
 
-| From | Button | To |
-| ---- | ------ | -- |
+| From | Suggestion | To |
+| ---- | ---------- | -- |
 | **Consultant** | Start Implementation | **Developer** |
 | **Developer** | Review Code | **Code Reviewer** |
 | **Code Reviewer** | Address Findings | **Developer** |
 | **Usability Engineer** | Fix Usability Issues | **Developer** |
 | **Usability Engineer** | Redesign UX | **UX Designer** |
 
+> **Known limitation (being ported):** in Claude Code a subagent cannot start another subagent. Flows that chain agents (Consultant → Developer → Code Reviewer, Tester → Usability Engineer → Average User) are being reworked so the main session does the orchestration.
+
 ## Installation
 
-### From VS Code Marketplace
+> **Prerequisite:** [Claude Code](https://code.claude.com/) and Node.js (for the bundled Playwright MCP server).
 
-Install from the VS Code Marketplace (coming soon).
+In Claude Code, add this repository as a plugin marketplace and install the plugin:
 
-### Manual installation
-
-Add the plugin location to your VS Code **User Settings** (`settings.json`):
-
-```json
-"chat.pluginLocations": {
-  "scottdurow/power-platform-full-stack-skills": true
-}
+```text
+/plugin marketplace add KaareBjornholt/power-platform-full-stack-skills
+/plugin install power-platform-full-stack@power-platform-full-stack-skills
 ```
 
-Or, if you've forked or cloned the repo locally, use a `file:///` path instead:
+To work from a local clone instead:
 
-```json
-"chat.pluginLocations": {
-  "file:///C:/repos/power-platform-full-stack-skills": true
-}
+```text
+/plugin marketplace add /path/to/power-platform-full-stack-skills
+/plugin install power-platform-full-stack@power-platform-full-stack-skills
 ```
 
-No files are copied — VS Code reads skills and agents directly from the source.
+The plugin bundles two MCP servers (see [`.mcp.json`](.mcp.json)):
 
-> **Prerequisite:** [VS Code](https://code.visualstudio.com/) with GitHub Copilot Chat
+- **playwright** — browser automation for testing and portal work (`npx @playwright/mcp`)
+- **microsoft-docs** — the Microsoft Learn MCP server, for current Power Platform documentation
 
 ### Architecture model viewer (source project)
 
@@ -407,4 +406,4 @@ These skills draw inspiration from and build on work in the Power Platform commu
 
 ## License
 
-MIT
+MIT — see [LICENSE](LICENSE). Original work © Scott Durow.

@@ -1,6 +1,6 @@
 name: data-modeler-eval
 description: The Data Modeler designs a Dataverse schema from a brief — judged against authoritative Dataverse data-modelling patterns (LLM-judge).
-skill: "[Power Platform] Data Modeler"
+skill: "data-modeler"
 schemaVersion: "1.2"
 version: "1.0"
 

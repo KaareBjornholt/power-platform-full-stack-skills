@@ -1,15 +1,15 @@
 {
   "name": "power-platform-full-stack-skills",
   "owner": {
-    "name": "scottdurow"
+    "name": "KaareBjornholt"
   },
   "metadata": {
-    "description": "Skills and agents that give GitHub Copilot deep knowledge of the Microsoft Power Platform — planning, building, deploying, and testing Power Apps Code Apps, Dataverse schemas, and Power Pages code sites."
+    "description": "Skills and agents that give Claude Code deep knowledge of the Microsoft Power Platform — planning, building, deploying, and testing Power Apps Code Apps, Dataverse schemas, and Power Pages code sites. Ported from scottdurow/power-platform-full-stack-skills."
   },
   "plugins": [
     {
       "name": "power-platform-full-stack",
-      "version": "1.0.3",
+      "version": "2.0.0",
       "source": "./",
       "description": "Full-stack Power Platform development skills and agents for Code Apps, Power Pages, Dataverse, Fluent UI, and ALM",
       "category": "development",

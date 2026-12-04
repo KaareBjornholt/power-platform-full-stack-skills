@@ -1,6 +1,6 @@
 name: the-critic-eval
 description: The Critic reviews the JobSite plan for blind spots and risks — judged for substance against the authoritative plan (LLM-judge).
-skill: "[Power Platform] The Critic"
+skill: "the-critic"
 schemaVersion: "1.2"
 version: "1.0"
 

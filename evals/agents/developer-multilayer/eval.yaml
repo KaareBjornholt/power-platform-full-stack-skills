@@ -1,6 +1,6 @@
 name: developer-multilayer-eval
 description: The Developer implements a slice of the ZavaConstruction multi-layer plan — judged against the zava-multilayer example solution (LLM-judge).
-skill: "[Power Platform] Developer"
+skill: "developer"
 schemaVersion: "1.2"
 version: "1.0"
 

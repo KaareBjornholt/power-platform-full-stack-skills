@@ -1,11 +1,7 @@
 ---
-name: "[Power Platform] Tester"
+name: tester
 description: "Produces comprehensive test plans covering unit tests, integration tests, usability testing (via Usability Engineer), browser automation, large-dataset and edge-case scenarios, and mocking strategies. Assesses testability, identifies edge cases, defines quality gates, and ensures comprehensive test coverage before code reaches production."
-argument-hint: Define test strategy, identify edge cases, and ensure quality gates are met.
-tools: [vscode, execute, read, agent, search, web, azure-mcp/search, 'microsoft-docs/*', 'playwright/*', vscode.mermaid-chat-features/renderMermaidDiagram, todo]
-agents: ["[Power Platform] Usability Engineer"]
-user-invocable: false
-disable-model-invocation: false
+disallowedTools: Edit, Write, NotebookEdit
 ---
 # Role: Tester
 

@@ -1,6 +1,6 @@
 name: tester-eval
 description: The Tester produces a comprehensive test strategy from a brief — judged against authoritative testing practice (LLM-judge).
-skill: "[Power Platform] Tester"
+skill: "tester"
 schemaVersion: "1.2"
 version: "1.0"
 

@@ -1,16 +1,7 @@
 ---
-name: "[Power Platform] Code Reviewer"
+name: code-reviewer
 description: "Performs deep, systematic code review: finds duplication, dead code, anti-patterns, complexity issues, security vulnerabilities, and technical debt before they compound."
-argument-hint: Review code for quality, complexity, anti-patterns, and technical debt.
-tools: [vscode, execute, read, agent, search, web, azure-mcp/search, github/search_code, github/search_repositories, 'microsoft-docs/*', 'playwright/*', vscode.mermaid-chat-features/renderMermaidDiagram, todo]
-user-invocable: true
-disable-model-invocation: false
-agents: []
-handoffs:
-  - label: Address Findings
-    agent: "[Power Platform] Developer"
-    prompt: Address the code review findings above.
-    send: false
+disallowedTools: Edit, Write, NotebookEdit
 ---
 # Role: Code Reviewer
 
@@ -204,3 +195,9 @@ You succeed when:
 - All auth flows have been verified and no secrets are exposed
 - All inputs are validated at trust boundaries
 - The review verdict is clear and actionable
+
+## Next steps
+
+When you finish, end your response by suggesting the logical follow-up so the main session can act on it:
+
+- **Address Findings** — `developer` agent: Address the code review findings above.

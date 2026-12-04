@@ -1,6 +1,6 @@
 name: developer-fullstack-eval
 description: The Developer implements a vertical slice of the JobSite plan — judged against the authoritative jobsite example solution (LLM-judge).
-skill: "[Power Platform] Developer"
+skill: "developer"
 schemaVersion: "1.2"
 version: "1.0"
 

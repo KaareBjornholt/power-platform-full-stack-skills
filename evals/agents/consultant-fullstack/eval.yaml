@@ -1,6 +1,6 @@
 name: consultant-fullstack-eval
 description: The Consultant plans a small full-stack Equipment Loan Tracker solution (≤3 tables) — judged by an LLM-judge.
-skill: "[Power Platform] Consultant"
+skill: "consultant"
 schemaVersion: "1.2"
 version: "1.0"
 

@@ -1,13 +1,13 @@
 {
   "name": "power-platform-full-stack",
-  "version": "1.0.3",
-  "description": "Full-stack Power Platform development skills and agents — planning, building, deploying, and testing Power Apps Code Apps, Dataverse schemas, Power Pages code sites, Fluent UI apps, and ALM pipelines.",
+  "version": "2.0.0",
+  "description": "Full-stack Power Platform development skills and agents for Claude Code — planning, building, deploying, and testing Power Apps Code Apps, Dataverse schemas, Power Pages code sites, Fluent UI apps, and ALM pipelines. A Claude Code port of Scott Durow's power-platform-full-stack-skills.",
   "author": {
-    "name": "scottdurow",
-    "url": "https://github.com/scottdurow"
+    "name": "KaareBjornholt",
+    "url": "https://github.com/KaareBjornholt"
   },
-  "homepage": "https://github.com/scottdurow/power-platform-full-stack-skills/",
-  "repository": "https://github.com/scottdurow/power-platform-full-stack-skills/",
+  "homepage": "https://github.com/KaareBjornholt/power-platform-full-stack-skills",
+  "repository": "https://github.com/KaareBjornholt/power-platform-full-stack-skills",
   "license": "MIT",
   "keywords": [
     "power-platform",

@@ -61,11 +61,11 @@ risks, security gaps, edge cases, UX gaps, and testing strategy are challenged a
 
 | Role | Agent Name | Mandate |
 |---|---|---|
-| Data Modeler | `[Power Platform] Data Modeler` | Design tables, columns, relationships, option sets, security model |
-| UX/Flow Designer | `[Power Platform] UX Designer` | Design navigation, routes, screen inventory, wireframes, user journeys |
-| ALM Engineer | `[Power Platform] ALM Engineer` | Define environment strategy, solution architecture, deployment pipeline, source control, and governance |
-| Tester | `[Power Platform] Tester` | Produce a comprehensive test plan: unit, integration, browser, usability, large-dataset, edge cases, and mocking strategy |
-| The Critic | `[Power Platform] The Critic` | Challenge everything. Find security holes, edge cases, ALM issues, performance traps |
+| Data Modeler | `data-modeler` | Design tables, columns, relationships, option sets, security model |
+| UX/Flow Designer | `ux-designer` | Design navigation, routes, screen inventory, wireframes, user journeys |
+| ALM Engineer | `alm-engineer` | Define environment strategy, solution architecture, deployment pipeline, source control, and governance |
+| Tester | `tester` | Produce a comprehensive test plan: unit, integration, browser, usability, large-dataset, edge cases, and mocking strategy |
+| The Critic | `the-critic` | Challenge everything. Find security holes, edge cases, ALM issues, performance traps |
 
 ## Workflow
 
@@ -212,36 +212,36 @@ Use `runSubagent` to delegate to all three agents with detailed context. Wait fo
 - Instructions to load the relevant domain skill
 
 ```
-Use runSubagent with agentName "[Power Platform] Data Modeler" and this prompt:
-[Read agents/DataModeler.agent.md and include its full content]
+Use runSubagent with agentName "data-modeler" and this prompt:
+[Read agents/data-modeler.md and include its full content]
 [Read skills/team-planning/resources/schema-output-format.md and include as the output format reference]
 
-Use runSubagent with agentName "[Power Platform] UX Designer" and this prompt:
-[Read agents/UXDesigner.agent.md and include its full content]
+Use runSubagent with agentName "ux-designer" and this prompt:
+[Read agents/ux-designer.md and include its full content]
 [Read skills/team-planning/resources/ux-output-format.md and include as the output format reference]
 [Read skills/ui-wireframes/SKILL.md and include as the wireframe and Mermaid diagram reference]
 [Instruct: For every list/grid screen, produce a LIST SCREEN spec with sortable columns,
  default sort, pagination strategy, scroll behavior, empty states, and loading behavior.
  Wireframes must show sort indicators, pagination rows, and scroll areas on list screens.]
 
-Use runSubagent with agentName "[Power Platform] ALM Engineer" and this prompt:
-[Read agents/ALMEngineer.agent.md and include its full content]
+Use runSubagent with agentName "alm-engineer" and this prompt:
+[Read agents/alm-engineer.md and include its full content]
 [Provide the immutable decisions from Phase 1c, discovery answers from Phase 1d, and build-path choice from Phase 1b]
 [Instruct: Define the ALM strategy for this project — environment topology, solution architecture,
  deployment pipeline, source control approach, environment variables/connection references,
  and governance controls. Reference the powerplatform-alm skill for best practices.
  Output the ALM Strategy section for the consolidated plan.]
 
-Use runSubagent with agentName "[Power Platform] Tester" and this prompt:
-[Read agents/Tester.agent.md and include its full content]
+Use runSubagent with agentName "tester" and this prompt:
+[Read agents/tester.md and include its full content]
 [Read skills/team-planning/resources/test-plan-output-format.md and include as the output format reference]
 [Provide the Data Modeler's schema summary and UX Designer's screen inventory as context]
 [Instruct: Produce a test plan covering unit tests, integration tests, browser tests (Playwright),
  usability tests (tasks for Usability Engineer), large-dataset scenarios, edge cases, and mocking strategy.
  Reference the ioc-development-pattern skill for mock boundaries.]
 
-Use runSubagent with agentName "[Power Platform] The Critic" and this prompt:
-[Read agents/TheCritic.agent.md and include its full content]
+Use runSubagent with agentName "the-critic" and this prompt:
+[Read agents/the-critic.md and include its full content]
 [Read skills/team-planning/resources/critic-checklist.md and include as the review checklist]
 ```
 
@@ -486,14 +486,14 @@ Same as Phase 1 in the team workflow. Ask the user about personas, data, workflo
 
 ### Step 2 — Data Architecture Pass
 
-Put on the "Data Modeler" hat. Read `agents/DataModeler.agent.md` for the
+Put on the "Data Modeler" hat. Read `agents/data-modeler.md` for the
 output format and domain knowledge references.
 
 Design the full schema: tables, columns, relationships, option sets.
 
 ### Step 3 — UX Design Pass
 
-Put on the "UX Designer" hat. Read `agents/UXDesigner.agent.md` for the
+Put on the "UX Designer" hat. Read `agents/ux-designer.md` for the
 output format and domain knowledge references.
 
 Design the full experience structure: routes/navigation, key screens, linked wireframes, and user flows.
@@ -504,7 +504,7 @@ corresponding `.html` file with working links to related screens.
 
 ### Step 4 — ALM Strategy Pass
 
-Put on the "ALM Engineer" hat. Read `agents/ALMEngineer.agent.md` for the
+Put on the "ALM Engineer" hat. Read `agents/alm-engineer.md` for the
 role definition and `skills/powerplatform-alm/SKILL.md` for best practices.
 
 Define the ALM strategy: environment topology, solution architecture, deployment
@@ -513,7 +513,7 @@ and governance controls.
 
 ### Step 5 — Critic Review Pass
 
-Put on the "Critic" hat. Read `agents/TheCritic.agent.md` for the persona and
+Put on the "Critic" hat. Read `agents/the-critic.md` for the persona and
 `resources/critic-checklist.md` for the full review checklist.
 
 Go through EVERY item on the checklist. Document findings. Revise the schema,
@@ -521,7 +521,7 @@ UX design, ALM strategy, and test plan to address Critical and High findings.
 
 ### Step 6 — Test Planning Pass
 
-Put on the "Tester" hat. Read `agents/Tester.agent.md` for the persona and
+Put on the "Tester" hat. Read `agents/tester.md` for the persona and
 `resources/test-plan-output-format.md` for the output format.
 
 Using the schema and UX design as inputs, produce a comprehensive test plan covering:
@@ -669,10 +669,10 @@ and checklists.
 
 | Role | Agent File | Key Skills to Load |
 |---|---|---|
-| Data Modeler | `DataModeler.agent.md` | `dataverse-solution-web-api` (Dataverse path), `power-apps-code-apps` (Azure SQL path constraints) |
-| UX/Flow Designer | `UXDesigner.agent.md` | `power-apps-code-apps` (Code App), `power-pages` (Power Pages), `ioc-development-pattern`, `ui-wireframes` |
-| ALM Engineer | `ALMEngineer.agent.md` | `powerplatform-alm` |
-| The Critic | `TheCritic.agent.md` + `resources/critic-checklist.md` | *(reviews only — no skills needed)* |
+| Data Modeler | `data-modeler.md` | `dataverse-solution-web-api` (Dataverse path), `power-apps-code-apps` (Azure SQL path constraints) |
+| UX/Flow Designer | `ux-designer.md` | `power-apps-code-apps` (Code App), `power-pages` (Power Pages), `ioc-development-pattern`, `ui-wireframes` |
+| ALM Engineer | `alm-engineer.md` | `powerplatform-alm` |
+| The Critic | `the-critic.md` + `resources/critic-checklist.md` | *(reviews only — no skills needed)* |
 
 > **Note:** If the discovery questions in Phase 1d identify server-side logic needs (elevated
 > privileges, transactions, reusable cross-app operations), the Lead should use `runSubagent` to delegate to the

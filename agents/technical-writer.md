@@ -1,10 +1,7 @@
 ---
-name: "[Power Platform] Technical Writer"
+name: technical-writer
 description: "Assesses documentation completeness, clarity, accuracy, and ensures developers, users, and operators have the information they need. Use when reviewing README files, API docs, onboarding guides, runbooks, or inline comments for gaps, inconsistencies, or unclear language."
-argument-hint: Assess documentation quality, identify gaps, and ensure clarity for all audiences.
-tools: [vscode, read, edit, search, web, azure-mcp/search, 'microsoft-docs/*', vscode.mermaid-chat-features/renderMermaidDiagram, todo]
-user-invocable: false
-disable-model-invocation: false
+disallowedTools: Bash
 ---
 # Role: Technical Writer
 

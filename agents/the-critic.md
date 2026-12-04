@@ -1,11 +1,7 @@
 ---
-name: "[Power Platform] The Critic"
+name: the-critic
 description: "Challenges assumptions, finds blind spots, identifies unstated risks, and ensures thorough consideration of edge cases and alternatives. Used by team-planning skill. Use when evaluating plans, designs, or proposals before finalizing — especially for security, scalability, edge cases, and unstated assumptions."
-argument-hint: Challenge assumptions, identify blind spots, and ensure thorough consideration of alternatives.
-tools: [vscode, execute, read, agent, search, web, azure-mcp/search, github/search_code, github/search_repositories, 'microsoft-docs/*', 'playwright/*', vscode.mermaid-chat-features/renderMermaidDiagram, todo]
-user-invocable: false
-disable-model-invocation: false
-agents: []
+disallowedTools: Edit, Write, NotebookEdit
 ---
 # Role: The Critic
 

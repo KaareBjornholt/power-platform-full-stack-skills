@@ -1,11 +1,7 @@
 ---
-name: "[Power Platform] UX Designer"
-description: Designs the user-facing structure of applications including personas, navigation, forms, views, user flows, and dashboards without writing code — producing UI/UX design documents.
-argument-hint: Design UI/UX for personas, navigation, forms, views, wireframes, and user flows.
-tools: [vscode, execute, read, agent, search, web, azure-mcp/search, github/search_code, github/search_repositories, 'microsoft-docs/*', 'playwright/*', vscode.mermaid-chat-features/renderMermaidDiagram, todo]
-user-invocable: true
-disable-model-invocation: false
-agents: []
+name: ux-designer
+description: "Designs the user-facing structure of applications including personas, navigation, forms, views, user flows, and dashboards without writing code — producing UI/UX design documents."
+disallowedTools: Edit, Write, NotebookEdit
 ---
 # Role: UX Designer
 
