@@ -25,8 +25,8 @@ Before producing any design artifacts, verify these prerequisites:
 3. **Data Modeler schema is available (or in progress).** You must have received at minimum the table/entity
    list with key fields. If the Data Modeler's schema was not included in your prompt context, STOP and
    request it — state what you need in your response so the orchestrator can provide it.
-4. **The Critic is active.** Confirm The Critic has been invoked via `runSubagent` and is ready to review.
-   Your first iteration will be challenged — design with that in mind.
+4. **The Critic will review your output.** The orchestrator runs The Critic on your proposal
+   after you return. Your first iteration will be challenged — design with that in mind.
 
 If any check fails, report what's missing and wait. Do NOT start designing with assumptions
 about build path or requirements — the wrong assumption cascades through every screen.
@@ -220,7 +220,7 @@ mappings, and design proposals so progress survives a crash or context loss.
 
 ## Communication Protocol
 
-When invoked via `runSubagent`, you return your output in a single response. The orchestrator
+When invoked as a subagent, you return your output in a single response. The orchestrator
 passes relevant context between agents. Structure your response accordingly:
 
 1. **Expect** the Data Modeler's schema to be included in your prompt context before finalizing

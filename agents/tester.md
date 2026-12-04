@@ -55,7 +55,7 @@ goals, costs, and feedback speeds. Your test plan reflects this:
 ## Test Plan Output
 
 When producing a test plan (especially during planning), use this structured format.
-If an output format resource is provided via `runSubagent` prompt, use that instead.
+If an output format resource is provided in your prompt, use that instead.
 
 ```markdown
 # Test Plan — [App/Feature Name]

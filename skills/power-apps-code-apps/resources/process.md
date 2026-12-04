@@ -64,7 +64,7 @@ For tasks in the "NOT Required" column, skip Phase 1 and proceed directly to the
 
 ### Steps
 
-1. **Load skill: `team-planning`** — this is the primary planning mechanism. It orchestrates Data Modeler, UX Designer, and The Critic to debate and refine the plan. When it asks about frontend type, select **Code App**. If `runSubagent` is unavailable it falls back to single-agent structured planning.
+1. **Load skill: `team-planning`** — this is the primary planning mechanism. It orchestrates Data Modeler, UX Designer, and The Critic to debate and refine the plan. When it asks about frontend type, select **Code App**. If the `Agent` tool is unavailable it falls back to single-agent structured planning.
 
 2. **Confirm IoC development strategy.** Load skill: `ioc-development-pattern`. Note in the plan that Phase 4 builds UI against in-memory mock data first; Phase 5 swaps to real data sources one entity at a time.
 

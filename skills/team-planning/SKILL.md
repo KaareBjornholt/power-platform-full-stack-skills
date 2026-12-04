@@ -1,6 +1,6 @@
 ---
 name: team-planning
-description: Collaborative planning for Dataverse or Azure SQL backed Power Platform solutions using runSubagent — Power Apps Code Apps, Power Pages code sites, and hybrid, multi-layer solutions that combine a model-driven app, generative pages, PCF components, and a declarative agent around one data core. Multiple specialists (Data Modeler, UX Designer, Tester, The Critic) debate and refine a no-code implementation plan before build. Falls back to structured single-agent planning if runSubagent is not available. Triggers on "plan my app", "plan with team", "team planning", "planning team", "plan code app", "plan power pages", "plan dataverse app", "plan azure sql app", "plan multi-layer solution", "plan model-driven app", "design app navigation", "design data model".
+description: Collaborative planning for Dataverse or Azure SQL backed Power Platform solutions using specialist subagents — Power Apps Code Apps, Power Pages code sites, and hybrid, multi-layer solutions that combine a model-driven app, generative pages, PCF components, and a declarative agent around one data core. Multiple specialists (Data Modeler, UX Designer, Tester, The Critic) debate and refine a no-code implementation plan before build. Falls back to structured single-agent planning if subagents are not available. Triggers on "plan my app", "plan with team", "team planning", "planning team", "plan code app", "plan power pages", "plan dataverse app", "plan azure sql app", "plan multi-layer solution", "plan model-driven app", "design app navigation", "design data model".
 user-invocable: true
 ---
 
@@ -49,7 +49,7 @@ risks, security gaps, edge cases, UX gaps, and testing strategy are challenged a
    conventions, templates, and validation. Planning output must include navigable mockups for key flows.
 7. **The plan must be consolidated by the Lead** into a single structured document before
    presenting to the user for approval.
-8. **If runSubagent is not available**, fall back to single-agent structured planning
+8. **If the `Agent` tool is not available** (e.g. this skill was loaded inside a subagent, or a headless run), fall back to single-agent structured planning
    using the same framework. See the **Fallback Planning Mode** section below.
 9. **Schema creation can be parallelized.** When implementation starts, reference
    `../dataverse-solution-web-api/resources/ops-parallelization.md` for the dependency graph.
@@ -82,7 +82,7 @@ Before spawning the team, the Lead must understand:
 - **What** existing assets already exist? (solution, publisher, tables, app/site, SQL schema)
 
 Ask the user these questions if the prompt is vague. Do NOT delegate to the team until
-you have enough context to write meaningful `runSubagent` prompts.
+you have enough context to write meaningful agent prompts.
 
 ### Phase 1b — Choose the Experience Layer(s)
 
@@ -129,7 +129,7 @@ This decision affects:
 - **The Critic:** Additional checklist items for chosen build path
 - **Plan template:** Wireframe and Mermaid sections are mandatory for all build paths
 
-Include the build path choice in every agent's `runSubagent` prompt.
+Include the build path choice in every agent's prompt.
 
 ### Phase 1c — Immutable Decisions Checkpoint
 
@@ -146,7 +146,7 @@ Record these under "Immutable Decisions" in the consolidated plan and require ex
 
 ### Phase 1d — Skill-Aligned Discovery Questions
 
-The Lead must ask a structured questionnaire before delegating to agents via `runSubagent`:
+The Lead must ask a structured questionnaire before delegating to agents:
 
 #### Business & UX
 
@@ -205,55 +205,57 @@ Use this table to capture integration dimensions explicitly:
 
 ### Phase 2 — Spawn the Team
 
-Use `runSubagent` to delegate to all three agents with detailed context. Wait for each agent's response before consolidating. Each agent gets:
+Use the `Agent` tool to delegate to the specialists with detailed context, with
+`subagent_type: "power-platform-full-stack:<agent>"`. Put independent agents' calls in ONE
+message so they run in parallel; wait for every response before consolidating. Each agent's
+role instructions load automatically from its agent type — do NOT paste the agent file into
+the prompt. Each agent's prompt gets:
 
 - The user's requirements (from Phase 1)
-- Their role-specific instructions from `agents/`
 - Instructions to load the relevant domain skill
 
+> **Subagents cannot start other subagents.** You (the Lead, in the main session) run every
+> hop: pass the Data Modeler's and UX Designer's outputs into the Tester's and The Critic's
+> prompts yourself.
+
 ```
-Use runSubagent with agentName "data-modeler" and this prompt:
-[Read agents/data-modeler.md and include its full content]
+Agent tool → subagent_type "power-platform-full-stack:data-modeler", prompt:
 [Read skills/team-planning/resources/schema-output-format.md and include as the output format reference]
 
-Use runSubagent with agentName "ux-designer" and this prompt:
-[Read agents/ux-designer.md and include its full content]
+Agent tool → subagent_type "power-platform-full-stack:ux-designer", prompt:
 [Read skills/team-planning/resources/ux-output-format.md and include as the output format reference]
 [Read skills/ui-wireframes/SKILL.md and include as the wireframe and Mermaid diagram reference]
 [Instruct: For every list/grid screen, produce a LIST SCREEN spec with sortable columns,
  default sort, pagination strategy, scroll behavior, empty states, and loading behavior.
  Wireframes must show sort indicators, pagination rows, and scroll areas on list screens.]
 
-Use runSubagent with agentName "alm-engineer" and this prompt:
-[Read agents/alm-engineer.md and include its full content]
+Agent tool → subagent_type "power-platform-full-stack:alm-engineer", prompt:
 [Provide the immutable decisions from Phase 1c, discovery answers from Phase 1d, and build-path choice from Phase 1b]
 [Instruct: Define the ALM strategy for this project — environment topology, solution architecture,
  deployment pipeline, source control approach, environment variables/connection references,
  and governance controls. Reference the powerplatform-alm skill for best practices.
  Output the ALM Strategy section for the consolidated plan.]
 
-Use runSubagent with agentName "tester" and this prompt:
-[Read agents/tester.md and include its full content]
+Agent tool → subagent_type "power-platform-full-stack:tester", prompt (after the Data Modeler and UX Designer return):
 [Read skills/team-planning/resources/test-plan-output-format.md and include as the output format reference]
 [Provide the Data Modeler's schema summary and UX Designer's screen inventory as context]
 [Instruct: Produce a test plan covering unit tests, integration tests, browser tests (Playwright),
- usability tests (tasks for Usability Engineer), large-dataset scenarios, edge cases, and mocking strategy.
+ usability tests (tasks for the usability-engineer skill), large-dataset scenarios, edge cases, and mocking strategy.
  Reference the ioc-development-pattern skill for mock boundaries.]
 
-Use runSubagent with agentName "the-critic" and this prompt:
-[Read agents/the-critic.md and include its full content]
+Agent tool → subagent_type "power-platform-full-stack:the-critic", prompt (once the proposals are in):
 [Read skills/team-planning/resources/critic-checklist.md and include as the review checklist]
 ```
 
 ### Phase 3 — Parallel Design (Agents Work)
 
-- Data Modeler designs the schema and returns their proposal via `runSubagent` response
-- UX Designer designs the app structure **and creates low-fidelity HTML wireframe files on disk** via `runSubagent` response. Wireframes are not optional — they must be written to `docs/wireframes/` as navigable HTML files, not just described in the plan text
+- Data Modeler designs the schema and returns their proposal in its response
+- UX Designer designs the app structure **and creates low-fidelity HTML wireframe files on disk**, summarised in its response. Wireframes are not optional — they must be written to `docs/wireframes/` as navigable HTML files, not just described in the plan text
 - ALM Engineer defines the environment strategy, solution architecture, deployment pipeline, and governance controls
 - Tester produces a comprehensive test plan based on the schema and UX proposals
 - The Critic reads all proposals (including the ALM strategy and test plan) and challenges them with specific questions
 
-The orchestrator (Lead) passes each agent's output to dependent agents via `runSubagent` prompts.
+The orchestrator (Lead) passes each agent's output to dependent agents in their prompts.
 The Lead monitors and re-invokes agents if issues need resolution.
 
 ### Phase 4 — Critic Review Round
@@ -343,7 +345,7 @@ Before consolidation, verify:
 4. Every section of the consolidated plan that describes a workflow, data model, or user journey includes a rendered Mermaid diagram — not just prose. Each diagram's Mermaid **source is inlined as a fenced ` ```mermaid ` block in `plan.md`** (the ERD as an `erDiagram` block); a link or reference to an externally rendered diagram does not count — if the fenced block is not in the document, treat the diagram as missing and re-invoke the responsible agent
 
 If the UX Designer's output did not include wireframe files, **re-invoke the UX Designer
-via `runSubagent`** with explicit instructions to create them before proceeding. Do not
+with the `Agent` tool** with explicit instructions to create them before proceeding. Do not
 substitute wireframe descriptions in the plan document for actual HTML files — the files
 must exist and be navigable.
 
@@ -429,15 +431,11 @@ sequential. Multiple table/domain agents can create schema + contracts in parall
 Cross-cutting concerns (shared relationships, navigation map, integration boundaries, deployment orchestration)
 must be handled by the main agent after domain agents complete.
 
-## Using Agent Mode in VS Code
+## Running in Claude Code
 
-GitHub Copilot in VS Code supports agent spawning via the `runSubagent` tool in Agent Mode.
-
-**To enable Agent Mode:**
-
-1. Open GitHub Copilot Chat (Ctrl+Alt+I)
-2. Select **Agent** mode from the mode selector dropdown
-3. The `runSubagent` tool will be available automatically
+Team planning runs in the **main session**, which is the only place the `Agent` tool is
+available — subagents cannot spawn other subagents. Load this skill directly or through the
+`consultant` skill; never ask a specialist agent to run it.
 
 ## Planning Template
 
@@ -467,16 +465,15 @@ For persistence and resume behavior, read `../workflow-state/SKILL.md`.
 
 # Fallback Mode: Single-Agent Structured Planning
 
-Use this when runSubagent is not available or Agent Mode is not enabled.
+Use this when the `Agent` tool is not available (headless run, or this skill was loaded inside a subagent).
 
-**If an interactive user is present**, first warn them and ask whether to proceed with single-agent planning or switch to Agent Mode for better quality; if they choose to proceed, follow the workflow below.
+**If an interactive user is present**, first warn them and ask whether to proceed with single-agent planning or rerun the request from the main session for better quality; if they choose to proceed, follow the workflow below.
 
-**If NO interactive user is available** (a headless, non-interactive, or automated single-agent run — e.g. `runSubagent` and interactive questions are both unavailable), do **not** block on that confirmation and do **not** skip planning. Proceed with single-agent planning automatically, and wherever a step below says "ask the user", instead state reasonable assumptions and continue. Planning is never optional: you must still produce the consolidated `plan.md` with the inline `erDiagram` and the mandatory wireframe/Mermaid sections BEFORE any feature code is written. Doing the build yourself does not waive the plan-first gate, and writing the plan or ERD *after* the build (e.g. in README.md) does not satisfy it.
+**If NO interactive user is available** (a headless, non-interactive, or automated single-agent run — e.g. the `Agent` tool and interactive questions are both unavailable), do **not** block on that confirmation and do **not** skip planning. Proceed with single-agent planning automatically, and wherever a step below says "ask the user", instead state reasonable assumptions and continue. Planning is never optional: you must still produce the consolidated `plan.md` with the inline `erDiagram` and the mandatory wireframe/Mermaid sections BEFORE any feature code is written. Doing the build yourself does not waive the plan-first gate, and writing the plan or ERD *after* the build (e.g. in README.md) does not satisfy it.
 
 ## How It Works
 
-Instead of using `runSubagent` to delegate to four agents, the Lead performs all four roles sequentially
-using `runSubagent` for parallel research where possible.
+Instead of delegating to four agents, the Lead performs all four roles sequentially.
 
 ## Workflow
 
@@ -548,19 +545,9 @@ provide genuinely independent perspectives that catch more blind spots.
 To compensate:
 
 - Be extra rigorous on the Critic pass — go through EVERY checklist item
-- Consider using `runSubagent` specifically for the
-  Critic review and Test planning pass, giving it the schema and UX design as input
+- If the `Agent` tool becomes available (e.g. the user reruns from the main session), use it
+  for the Critic review and Test planning pass, giving it the schema and UX design as input
 - Ask the user to review the Critic findings and test plan themselves before finalizing
-
-## Suggesting Agent Mode
-
-If the user seems to be planning a complex app (5+ tables, multiple personas,
-approval workflows) and Agent Mode is not currently active, suggest using it:
-
-"This is a complex app. For better planning quality, you could use Agent Mode
-by switching to Agent mode in GitHub Copilot Chat (press Ctrl+Alt+I and select 'Agent'
-from the mode dropdown). This enables the runSubagent tool, which lets four independent
-AI specialists debate the design before implementation."
 
 ## Prompt Guidance for Vague Descriptions
 
@@ -675,13 +662,13 @@ and checklists.
 | The Critic | `the-critic.md` + `resources/critic-checklist.md` | *(reviews only — no skills needed)* |
 
 > **Note:** If the discovery questions in Phase 1d identify server-side logic needs (elevated
-> privileges, transactions, reusable cross-app operations), the Lead should use `runSubagent` to delegate to the
-> `Solution Architect` agent to design the Custom API surface. The Solution Architect
+> privileges, transactions, reusable cross-app operations), the Lead should use the `Agent` tool to delegate to the
+> `solution-architect` agent to design the Custom API surface. The Solution Architect
 references `../dataverse-solution-web-api/resources/logic-custom-api-plugins.md` for
 > implementation patterns and produces a server-side logic section in the architecture document.
 
-**When using `runSubagent` to delegate to agents**, include the full content of their agent file in the prompt,
-along with the user's requirements from Phase 1, immutable decisions from Phase 1c, discovery answers from
+**When delegating with the `Agent` tool**, the agent's role instructions load automatically — include
+the user's requirements from Phase 1, immutable decisions from Phase 1c, discovery answers from
 Phase 1d, and build-path context from Phase 1b.
 
 **In fallback mode**, read each agent file before performing that role's pass.

@@ -457,7 +457,7 @@ npx playwright test tests/browser-automation-create-account.spec.ts
 
 - [resources/caption-format.md](resources/caption-format.md) — Structured caption specification
 - [resources/edge-cases.md](resources/edge-cases.md) — Edge case checklist (input, state, layout, navigation, performance, accessibility, security)
-- [resources/team-testing.md](resources/team-testing.md) — Team parallel testing (runSubagent prompts, coordination, merge template)
+- [resources/team-testing.md](resources/team-testing.md) — Team parallel testing (agent prompts, coordination, merge template)
 - [resources/evidence-pipeline.md](resources/evidence-pipeline.md) — Playwright evidence pipeline and review integration
 - `../workflow-state/SKILL.md` — Shared on-disk state persistence
 
@@ -469,7 +469,7 @@ For each tested edge case, log: `EDGE_CASE`, `STATUS` (PASS/FAIL/PARTIAL/N/A), `
 
 ## Team Testing Workflows
 
-For large apps, use `runSubagent` to delegate to a team of testing agents for parallel coverage. See [resources/team-testing.md](resources/team-testing.md) for prompts, coordination workflows, and the merge template.
+For large apps, use the `Agent` tool to delegate to a team of testing agents for parallel coverage. (If the `Agent` tool is not available — e.g. you are running as a subagent such as the Developer — do this work inline, sequentially.) See [resources/team-testing.md](resources/team-testing.md) for prompts, coordination workflows, and the merge template.
 
 | Role | Focus Area |
 |---|---|

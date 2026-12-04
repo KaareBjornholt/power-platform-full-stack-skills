@@ -103,7 +103,7 @@ Look for the `.powerpages-site` folder:
 
 **Actions**:
 
-Use `runSubagent` to perform an exploration pass over the site code and data model. The exploration should answer these questions:
+Use the `Agent` tool (`subagent_type: "Explore"`) to perform an exploration pass over the site code and data model. The exploration should answer these questions:
 
 ### 2.1 Discover Tables
 
@@ -215,7 +215,7 @@ If the user selects specific tables or adds more, update the integration manifes
 
 ### 4.1 Invoke Agent Per Table
 
-For each table, use `runSubagent` to invoke a subagent that follows `agent-webapi-integration.md`:
+For each table, use the `Agent` tool (`subagent_type: "general-purpose"`) to invoke a subagent that follows `agent-webapi-integration.md`:
 
 **Prompt template for the agent:**
 
@@ -374,7 +374,7 @@ If the user chooses to let the Web API Permissions Architect figure it out, proc
 
 ### 5.3 Invoke Permissions Agent
 
-Use `runSubagent` to invoke a subagent that follows `agent-webapi-permissions.md`:
+Use the `Agent` tool (`subagent_type: "general-purpose"`) to invoke a subagent that follows `agent-webapi-permissions.md`. (If the `Agent` tool is not available — e.g. you are running as a subagent such as the Developer — do this work inline, sequentially.)
 
 **Prompt:**
 

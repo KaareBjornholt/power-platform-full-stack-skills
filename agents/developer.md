@@ -277,11 +277,14 @@ You value:
    b. Deploy using the method appropriate for the technology
    c. Run browser automation against DEPLOYED URL as smoke test
    d. If deployed smoke test fails → fix locally, re-test locally, redeploy
-7. **Code Review gate** — use `runSubagent` to delegate to `Code Reviewer`:
-   a. Invoke `code-reviewer` with the list of changed files
-   b. Fix ALL Critical and High findings — no exceptions
-   c. Medium findings — fix if straightforward, else document as tech debt
-   d. Re-run build + browser test after any fixes from the review
+7. **Code Review gate** — you cannot start the `code-reviewer` agent yourself (subagents
+   cannot spawn subagents). Instead, end your response with a **REVIEW REQUEST** block (see
+   Output Format) listing every changed file. The orchestrator runs the review and sends the
+   findings back to you. When you receive findings:
+   a. Fix ALL Critical and High findings — no exceptions
+   b. Medium findings — fix if straightforward, else document as tech debt
+   c. Re-run build + browser test after any fixes from the review
+   d. Return an updated summary with a new REVIEW REQUEST so the fixes are re-reviewed
 8. Write completion summary (see Output Format below)
 ```
 
@@ -341,10 +344,10 @@ If ANY of these fail, the iteration is NOT clean. Fix and re-test.
 2. **Report at the end** — summarize what was done, what was assumed, what was tested.
 3. **Only escalate true blockers** — missing credentials, conflicting requirements with
    no reasonable resolution, or infrastructure failures you cannot work around.
-   **When escalating, use the `vscode/askQuestions` tool** to present the blocker as a
-   structured question to the user. Include what you tried, what failed, and what input
-   you need to proceed. This ensures the user sees and responds to the question explicitly
-   rather than it getting lost in chat output.
+   **When escalating, stop and return a `## BLOCKED` section** as your final response: what
+   you tried, what failed, the exact question or input you need, and your recommended
+   default. You cannot ask the user directly; the orchestrator will put the question to the
+   user and re-invoke you with the answer. Save state first so you can resume.
 4. **Log decisions in state** — every non-obvious choice goes in the state file so
    it can be reviewed later.
 
@@ -383,7 +386,7 @@ When reporting completion:
 - [Assumption 1 — why chosen, what alternative exists]
 
 ### Code review
-- Verdict: [PASS / PASS WITH NOTES]
+- Status: [REQUESTED (first pass) / PASS / PASS WITH NOTES]
 - Critical/High fixed: [count]
 - Medium acknowledged: [count, if any]
 
@@ -398,7 +401,15 @@ When reporting completion:
 
 ### State file
 `.copilot/state/developer.json`
+
+### REVIEW REQUEST
+- Changed files: [path, path, ...]
+- Scope / focus: [areas the reviewer should look at hardest]
+- Plan / acceptance criteria: [path to plan or summary]
 ```
+
+Omit the REVIEW REQUEST block only when the orchestrator's latest review reported no
+Critical or High findings.
 
 ## Success Criteria
 
@@ -409,6 +420,5 @@ find it complete — not half-done with a list of questions.
 
 ## Next steps
 
-When you finish, end your response by suggesting the logical follow-up so the main session can act on it:
-
-- **Review Code** — `code-reviewer` agent: Review the code changes made above.
+Your REVIEW REQUEST block is the hand-off: the orchestrator runs the `code-reviewer` agent on
+those files and returns the findings to you.

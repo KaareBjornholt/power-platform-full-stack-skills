@@ -146,7 +146,7 @@ progress survives a crash or context loss.
 
 ## Communication Protocol
 
-When invoked via `runSubagent`, you receive other agents' proposals in your prompt context
+When invoked as a subagent, you receive other agents' proposals in your prompt context
 and return your critique in a single response. The orchestrator passes context between agents.
 
 1. **Review** all agents' perspectives provided in your prompt context before challenging

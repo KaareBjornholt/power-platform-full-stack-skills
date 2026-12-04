@@ -139,7 +139,7 @@ survives a crash or context loss.
 
 ## Communication Protocol
 
-When invoked via `runSubagent`, you return your output in a single response. The orchestrator
+When invoked as a subagent, you return your output in a single response. The orchestrator
 passes relevant context between agents. Structure your response accordingly:
 
 1. **Return** your initial architecture proposal as your response

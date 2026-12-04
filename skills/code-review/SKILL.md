@@ -85,7 +85,7 @@ Build a mental map of the codebase:
 For each pass, use Grep and Glob to systematically search for the patterns
 described in `resources/audit-passes.md`.
 
-**Use `runSubagent` to run parallel agents when the codebase is large.** Delegate independent passes to separate agents via `runSubagent` and wait for each response:
+**Use the `Agent` tool to run parallel agents when the codebase is large.** Delegate independent passes to separate agents (put the `Agent` calls in one message so they run in parallel) and wait for each response. (If the `Agent` tool is not available — e.g. you are running as a subagent such as the Developer — do this work inline, sequentially.)
 
 - Agent 1: Passes 1-2 (Wiring + Error Handling) — these are related
 - Agent 2: Passes 3-4 (Completeness + Dead Code) — these are related

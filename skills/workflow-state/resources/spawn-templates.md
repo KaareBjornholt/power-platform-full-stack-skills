@@ -1,6 +1,6 @@
 # Spawn Templates
 
-Every `runSubagent` call from an orchestrator agent MUST use a structured prompt. This
+Every `Agent` tool call from the orchestrator (the main session) MUST use a structured prompt. This
 ensures consistent sub-agent behavior regardless of which agent is spawned. The
 orchestrator fills in each field from the state file — sub-agents should never need to
 find their own context.

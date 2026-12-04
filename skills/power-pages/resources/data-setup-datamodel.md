@@ -85,20 +85,20 @@ If the user chooses to let the Data Model Architect figure it out, proceed to **
 
 ## Phase 3: Invoke Data Model Architect
 
-**Goal**: Use `runSubagent` to delegate to the data-model-architect agent to autonomously analyze the site and propose a data model
+**Goal**: Use the `Agent` tool to delegate to a data-model-architect agent to autonomously analyze the site and propose a data model
 
 **Actions**:
 
-1. Use `runSubagent` to spawn a subagent that follows `resources/agent-data-model-architect.md`. The subagent autonomously:
+1. Use the `Agent` tool (`subagent_type: "general-purpose"`) to spawn a subagent that follows `resources/agent-data-model-architect.md`. The subagent autonomously:
    - Analyzes the site's source code to infer data requirements
    - Queries existing Dataverse tables via OData GET requests
    - Identifies reuse opportunities (reuse, extend, or create new)
    - Proposes a complete data model with an ER diagram
 
-2. Invoke `runSubagent` with a detailed prompt:
+2. Invoke the `Agent` tool with a detailed prompt: (If the `Agent` tool is not available — e.g. you are running as a subagent such as the Developer — do this work inline, sequentially.)
 
    ```
-   runSubagent:
+   Agent:
      description: "Data model architect"
      prompt: |
        You are the data-model-architect agent. Follow the instructions in
@@ -383,7 +383,7 @@ Before starting Phase 1, create a task list with all phases using `manage_todo_l
 |-------------|------------|-------------|
 | Verify prerequisites | Verifying prerequisites | Confirm PAC CLI auth, acquire Azure CLI token, verify API access |
 | Choose data model source | Choosing data model source | Ask user to upload ER diagram or let AI analyze the site |
-| Invoke data model architect | Invoking data model architect | Use runSubagent to delegate to agent to analyze site and propose data model |
+| Invoke data model architect | Invoking data model architect | Use the Agent tool to delegate to an agent to analyze site and propose data model |
 | Review and approve proposal | Reviewing proposal | Present data model proposal to user, get explicit approval |
 | Pre-creation checks | Running pre-creation checks | Refresh token, query existing tables, build creation plan |
 | Create tables and columns | Creating tables and columns | POST to OData API to create tables and columns |

@@ -1,6 +1,8 @@
 # Agent Team Testing Mode
 
-For large apps, use `runSubagent` to delegate to a team of testing agents that cover different aspects in parallel. Wait for each agent's response before merging results.
+For large apps, use the `Agent` tool to delegate to a team of testing agents that cover different aspects in parallel. Wait for each agent's response before merging results. (If the `Agent` tool is not available — e.g. you are running as a subagent such as the Developer — do this work inline, sequentially.)
+
+> **Shared browser:** agents spawned from one session share the same Playwright MCP browser. Running browser agents in parallel makes them fight over the same page — run them one at a time, or have each open its own tab with `browser_tabs` and work only in that tab.
 
 ## Team Composition
 
@@ -12,7 +14,7 @@ For large apps, use `runSubagent` to delegate to a team of testing agents that c
 
 ## Delegation Prompts
 
-Use `runSubagent` with the agent name and the following prompts. Wait for each agent's response.
+Use the `Agent` tool (`subagent_type: "general-purpose"`) with the following prompts. Wait for each agent's response.
 
 ### Happy Path Tester
 
@@ -97,7 +99,7 @@ Include specific pixel coordinates or element references for each issue.
 
 The Lead agent should:
 
-1. **Use `runSubagent` to delegate to all three agents** with the app URL and any login context. Wait for each agent's response.
+1. **Use the `Agent` tool to delegate to all three agents** with the app URL and any login context. Wait for each agent's response.
 2. **Monitor progress** — check in every 2-3 minutes
 3. **Unblock agents** if they get stuck (e.g., auth issues, navigation confusion)
 4. **Merge findings** from all three agents into a single Browser Automation Report

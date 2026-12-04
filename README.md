@@ -143,6 +143,8 @@ graph TB
 
 | Skill | Description |
 | ----- | ----------- |
+| **consultant** | Orchestrator and single entry point — routes work to the specialist agents, gates irreversible decisions, runs the build → review → fix loop |
+| **usability-engineer** | Structured usability studies, spawning the `average-user` agent once per task |
 | **team-planning** | Multi-agent planning orchestrator (Data Modeler, UX Designer, Tester, The Critic) |
 | **workflow-state** | Persists planning/execution state to `.copilot/state/` for resume after chat resets |
 | **solution-architecture-modelling** | Canonical architecture model + review pack (RACI, Mermaid views, prototype, contracts, security, AI governance) with an interactive **model explorer** (viewer) for human review and coding-agent handoff. Its build/test source lives in the repo-root `solution-architecture-modelling/` project; only the dist ships in the skill |
@@ -176,36 +178,48 @@ Three skills split by *what* you're doing, not *which* product:
 | Authoring an **agent** (or its **agent skill** / **business skill**) **from source** via `pac copilot`, the Dataverse Web API, or the Dataverse MCP | **copilot-studio-sdk-agents** |
 | Authoring a **workflow** graph from source | **copilot-studio-sdk-workflows** |
 
+## How orchestration works in Claude Code
+
+In Claude Code a subagent cannot start another subagent, so **the main session is the
+orchestrator**. The two orchestrator roles from the Copilot version are therefore **skills**
+that run in the main session, not agents:
+
+| Skill | Role |
+| ----- | ---- |
+| **consultant** | Single entry point — classifies requests, gates irreversible decisions, delegates to the specialist agents, and runs the build → review → fix loop |
+| **usability-engineer** | Runs a usability study, spawning the `average-user` agent once per task |
+
+The session-start hook tells Claude to load `consultant` for multi-step Power Platform work.
+You can also call it directly with `/consultant`.
+
 ## Agents
 
-| Agent (`name`) | Spawned By | Role |
+All agents are single-level specialists, started by the main session with the `Agent` tool
+(`subagent_type: "power-platform-full-stack:<name>"`).
+
+| Agent (`name`) | Started by | Role |
 | ----- | ---------- | ---- |
-| **Consultant** (`consultant`) | — | Orchestrator — routes work to specialist agents |
-| **Data Modeler** (`data-modeler`) | Consultant (via team-planning) | Designs Dataverse schemas |
-| **UX Designer** (`ux-designer`) | Consultant (via team-planning) | Designs UI/UX, creates wireframes |
-| **Tester** (`tester`) | Consultant (via team-planning) | Test strategy and coverage |
-| **The Critic** (`the-critic`) | Consultant (via team-planning) | Challenges assumptions, finds blind spots |
-| **Developer** (`developer`) | Consultant | Autonomous implementation, browser testing, iteration |
-| **Code Reviewer** (`code-reviewer`) | Consultant, Developer | Code quality and security analysis |
-| **Solution Architect** (`solution-architect`) | Consultant | System architecture design |
-| **Technical Writer** (`technical-writer`) | Consultant | Documentation quality |
-| **ALM Engineer** (`alm-engineer`) | Consultant (via team-planning) | ALM strategy and deployment |
-| **Usability Engineer** (`usability-engineer`) | Tester | Conducts structured usability studies |
-| **Average User** (`average-user`) | Usability Engineer | Simulates end-user for usability testing |
+| **Data Modeler** (`data-modeler`) | consultant / team-planning | Designs Dataverse schemas |
+| **UX Designer** (`ux-designer`) | consultant / team-planning | Designs UI/UX, creates wireframes |
+| **Tester** (`tester`) | consultant / team-planning | Test strategy and coverage |
+| **The Critic** (`the-critic`) | consultant / team-planning | Challenges assumptions, finds blind spots |
+| **ALM Engineer** (`alm-engineer`) | consultant / team-planning | ALM strategy and deployment |
+| **Developer** (`developer`) | consultant | Autonomous implementation, browser testing, iteration |
+| **Code Reviewer** (`code-reviewer`) | consultant (review loop) | Code quality and security analysis |
+| **Solution Architect** (`solution-architect`) | consultant | System architecture design |
+| **Technical Writer** (`technical-writer`) | consultant | Documentation quality |
+| **Average User** (`average-user`) | usability-engineer | Simulates end-user for usability testing |
 
-## Next-step suggestions
+## Hand-offs between agents
 
-Claude Code has no handoff buttons. Instead, these agents end their response by suggesting the follow-up, which you (or the main session) can act on:
+Claude Code has no handoff buttons. Agents end their response with a block the main session acts on:
 
-| From | Suggestion | To |
-| ---- | ---------- | -- |
-| **Consultant** | Start Implementation | **Developer** |
-| **Developer** | Review Code | **Code Reviewer** |
-| **Code Reviewer** | Address Findings | **Developer** |
-| **Usability Engineer** | Fix Usability Issues | **Developer** |
-| **Usability Engineer** | Redesign UX | **UX Designer** |
-
-> **Known limitation (being ported):** in Claude Code a subagent cannot start another subagent. Flows that chain agents (Consultant → Developer → Code Reviewer, Tester → Usability Engineer → Average User) are being reworked so the main session does the orchestration.
+| From | Block | Main session then… |
+| ---- | ----- | ------------------ |
+| **Developer** | `REVIEW REQUEST` (changed files) | runs **Code Reviewer**, sends findings back to the Developer, repeats until no Critical/High findings |
+| **Developer** | `BLOCKED` (question + recommended default) | asks you, then resumes the Developer with the answer |
+| **Code Reviewer** | Next steps: Address Findings | sends the findings to the **Developer** |
+| **usability-engineer** skill | Next steps: Fix Usability Issues / Redesign UX | offers to run the **Developer** or **UX Designer** |
 
 ## Installation
 
@@ -382,7 +396,7 @@ Which skills each agent uses:
 
 | Agent | Skills |
 | ----- | ------ |
-| **Consultant** | team-planning, workflow-state, browser-automation, code-review, powerplatform-alm |
+| **consultant** *(skill)* | team-planning, workflow-state, browser-automation, code-review, powerplatform-alm, usability-engineer |
 | **Developer** | workflow-state, browser-automation, ioc-development-pattern, code-review |
 | **Data Modeler** | workflow-state, dataverse-solution-web-api |
 | **UX Designer** | workflow-state, ui-wireframes, ioc-development-pattern, ui-fluentui-react |
@@ -391,7 +405,7 @@ Which skills each agent uses:
 | **Code Reviewer** | code-review, workflow-state |
 | **Solution Architect** | workflow-state |
 | **Technical Writer** | workflow-state |
-| **Usability Engineer** | workflow-state |
+| **usability-engineer** *(skill)* | workflow-state |
 | **ALM Engineer** | powerplatform-alm, workflow-state |
 
 Orchestrator skills (loaded by context, not a single agent): **power-apps-code-apps** references team-planning, dataverse-solution-web-api, ui-vite-react, ioc-development-pattern, ui-fluentui-react, dataverse-prerequisites, browser-automation, powerplatform-alm, workflow-state. **power-pages** references team-planning, dataverse-solution-web-api, dataverse-prerequisites, ioc-development-pattern, ui-vite-react, ui-website, browser-automation, workflow-state.

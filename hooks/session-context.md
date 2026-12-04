@@ -4,27 +4,37 @@ You have access to a comprehensive set of Power Platform skills and specialist a
 
 ### How to route requests
 
-- **Implementation requests** (build, code, fix, deploy): delegate to the appropriate sub-agent (Developer, Data Modeler, etc.) via the Consultant orchestrator.
-- **Planning requests** (plan my app, design data model): use the team-planning skill which uses `runSubagent` to delegate to Data Modeler, UX Designer, Tester, ALM Engineer, and The Critic. The team folds its work into ONE canonical semantic model via the `solution-architecture-modelling` skill and gives the user a **model explorer** link to review before build; incremental changes update the model and re-point the user at what changed.
+**You (the main session) are the orchestrator.** In Claude Code a subagent cannot start other
+subagents, so every delegation — and every chain like build → review → fix — runs from here.
+For any multi-step Power Platform request, load the **`consultant`** skill and follow it.
+
+- **Implementation requests** (build, code, fix, deploy): load the `consultant` skill, which delegates to the `developer` agent and runs the code-review loop (`code-reviewer` → back to `developer`).
+- **Planning requests** (plan my app, design data model): use the team-planning skill, which uses the `Agent` tool to delegate to Data Modeler, UX Designer, Tester, ALM Engineer, and The Critic. The team folds its work into ONE canonical semantic model via the `solution-architecture-modelling` skill and gives the user a **model explorer** link to review before build; incremental changes update the model and re-point the user at what changed.
+- **Usability testing**: load the `usability-engineer` skill — it spawns the `average-user` agent once per task.
 - **Informational requests** (best practices, how-to): you may use skills directly to answer.
-- **Review requests** (code review, audit): use the code-review skill or Code Reviewer agent.
+- **Review requests** (code review, audit): use the code-review skill or the `code-reviewer` agent.
 
-### Available sub-agents
+When delegating, use the `Agent` tool with `subagent_type: "power-platform-full-stack:<agent>"`.
+If an agent's response ends with **Next steps**, a **REVIEW REQUEST**, or **BLOCKED**, act on it:
+run the suggested agent, or put the blocker's question to the user.
 
-- **Consultant**: Orchestrator — routes work to specialist agents. Start here for complex requests.
-- **Developer**: Autonomous coding agent — implements features, tests via browser, iterates until stable.
-- **Data Modeler**: Designs Dataverse schemas (tables, columns, relationships, security).
-- **UX Designer**: Designs UI/UX, creates wireframes and flow diagrams.
-- **Solution Architect**: System architecture design and technology selection.
-- **Code Reviewer**: Deep code audit — dead code, anti-patterns, security vulnerabilities.
-- **Tester**: Test strategy, edge cases, quality gates.
-- **The Critic**: Challenges assumptions, finds blind spots.
-- **Technical Writer**: Documentation quality assessment.
-- **ALM Engineer**: Environment strategy, CI/CD pipelines, managed deployments.
-- **Usability Engineer**: Structured usability studies with simulated users.
+### Specialist agents
+
+- **developer**: Autonomous coding agent — implements features, tests via browser, iterates until stable.
+- **data-modeler**: Designs Dataverse schemas (tables, columns, relationships, security).
+- **ux-designer**: Designs UI/UX, creates wireframes and flow diagrams.
+- **solution-architect**: System architecture design and technology selection.
+- **code-reviewer**: Deep code audit — dead code, anti-patterns, security vulnerabilities.
+- **tester**: Test strategy, edge cases, quality gates.
+- **the-critic**: Challenges assumptions, finds blind spots.
+- **technical-writer**: Documentation quality assessment.
+- **alm-engineer**: Environment strategy, CI/CD pipelines, managed deployments.
+- **average-user**: Simulated end user — spawned by the `usability-engineer` skill only.
 
 ### Available skills (loaded on demand)
 
+- **consultant**: Orchestrator — routes work to the specialist agents. Start here for complex requests.
+- **usability-engineer**: Structured usability studies with the average-user agent
 - **team-planning**: Multi-agent planning orchestrator
 - **solution-architecture-modelling**: One canonical architecture model + review pack + interactive model explorer (viewer)
 - **workflow-state**: Persist/resume state across chat sessions
@@ -47,6 +57,6 @@ You have access to a comprehensive set of Power Platform skills and specialist a
 
 ### Domain detection
 
-- If the workspace contains `.pcfproj`, `pac`, `power-apps`, `@microsoft/power-apps`, Dataverse references, Power Pages config, or `.agent.md` files — the request is likely Power Platform related.
+- If the workspace contains `.pcfproj`, `pac`, `power-apps`, `@microsoft/power-apps`, Dataverse references, Power Pages config, or `power.config.json` files — the request is likely Power Platform related.
 - If unsure whether a request is Power Platform related, ask for clarification.
 - Internal skills (workflow-state, dataverse-prerequisites, ioc-development-pattern) are building blocks — do not offer them directly to users.

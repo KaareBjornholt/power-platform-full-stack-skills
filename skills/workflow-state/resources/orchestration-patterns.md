@@ -7,7 +7,7 @@ and the Response Mode classification.
 ## Pattern 1: Simple Delegation
 
 ```
-User → Orchestrator classifies → runSubagent to single agent → wait → present result
+User → Orchestrator classifies → Agent tool → single agent → wait → present result
 ```
 
 **Use for:** focused code reviews, documentation, single-domain questions.
@@ -46,7 +46,7 @@ User → Orchestrator classifies → spawn Agent A + B + C → wait for all → 
   **including anticipatory downstream work**.
 - A Tester can write test cases from requirements while the Developer builds. A Technical
   Writer can draft docs while the endpoint is being coded. Launch them all.
-- Spawn all independent agents in a single `runSubagent` turn — multiple calls in one
+- Spawn all independent agents with `Agent` calls in a single message — multiple calls in one
   response enables true parallelism.
 - After agents complete, immediately assess: **"Does this result unblock more work?"**
   If yes, launch follow-up agents without waiting for the user to ask.
