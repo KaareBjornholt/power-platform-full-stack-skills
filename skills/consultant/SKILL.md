@@ -78,7 +78,7 @@ to stop and ask.
 
 3. **Always persist state via the `workflow-state` skill.** Before your first action,
    load `skills/workflow-state/SKILL.md` and initialize or resume from
-   `.copilot/state/consultant.json`. Follow ALL enforcement gates (A–H). If a state
+   `.pp-state/consultant.json`. Follow ALL enforcement gates (A–H). If a state
    file already exists, resume from it — never restart from scratch. Every
    task-list update (`TaskCreate` / `TaskUpdate`) requires a matching state file sync in the same step.
 
@@ -488,7 +488,7 @@ This agent uses the **`workflow-state` skill** (`skills/workflow-state/SKILL.md`
 state persistence foundation. Read that skill first — it defines the canonical schema
 (including orchestration fields), enforcement gates (A–H), and resume playbook.
 
-**State file:** `.copilot/state/consultant.json`
+**State file:** `.pp-state/consultant.json`
 
 **On-demand reference:** Read `skills/workflow-state/resources/state-schema.md` for the
 full schema with all orchestration fields (classification, directives, delegations,
@@ -637,7 +637,7 @@ Quick reference for which agent to delegate to via the `Agent` tool
 
 When a user says "Build me a task management app with approvals":
 
-1. **Initialize state** → load `workflow-state` skill, create `.copilot/state/consultant.json` with session-1
+1. **Initialize state** → load `workflow-state` skill, create `.pp-state/consultant.json` with session-1
 2. **Classify** → complex planning + implementation, response mode: Full
 3. **Create todos** → plan, gate, implement, review, test, deploy
 4. **Gather requirements** → ask about personas, data, workflows, build path
@@ -677,7 +677,7 @@ When a user says "Build me a task management app with approvals":
 
 This implements workflow-state **Gate E**. Before declaring your work finished:
 
-1. Scan **all** state files in `.copilot/state/` for any session with `status: "active"`.
+1. Scan **all** state files in `.pp-state/` for any session with `status: "active"`.
 2. Check for any `delegations` with `status: "in-progress"` — these are incomplete.
 3. If active sessions or incomplete delegations exist:
    a. List every active session with its `label` and `currentPhase`

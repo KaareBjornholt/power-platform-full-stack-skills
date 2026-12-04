@@ -1246,7 +1246,7 @@ Invoke-WebRequest -UseBasicParsing -Uri "$envUrl/api/data/v9.2/mcpresourceconten
 
 ### `files.autoSave` gotcha
 
-When VS Code `files.autoSave` is OFF, in-buffer edits to widget HTML are NOT written to disk until you save the buffer. Any out-of-process consumer (PowerShell deploy scripts, the test harness) reads stale disk content. Either: (a) save the buffer (Ctrl+S) before deploying, or (b) write the changed content to a new file via a `create_file`-style tool that always hits disk, then deploy from the new file.
+Only applies if you (the human) also edit files in an editor — Claude Code's `Edit`/`Write` tools always write to disk. When VS Code `files.autoSave` is OFF, in-buffer edits to widget HTML are NOT written to disk until you save the buffer. Any out-of-process consumer (PowerShell deploy scripts, the test harness) reads stale disk content. Either: (a) save the buffer (Ctrl+S) before deploying, or (b) write the changed content to a new file via a `create_file`-style tool that always hits disk, then deploy from the new file.
 
 The deploy script's `-VerifyMarker` flag is a cheap insurance policy here — embed a version comment like `<!-- widget-v23-darkmode-fix -->` near the top of `tool.html`, then pass `-VerifyMarker widget-v23-darkmode-fix` to the script. If the marker is missing from the round-trip GET, you know the file wasn't saved before deploy.
 
@@ -1258,14 +1258,14 @@ MCP App widgets run inside **nested cross-origin iframes**: `iframe[title="MCP A
 
 ### Symptom
 
-`mcp_playwright_browser_click` returns success — no modal opens, no status changes, no activity-log entry. Looks like the button is broken.
+`browser_click` returns success — no modal opens, no status changes, no activity-log entry. Looks like the button is broken.
 
 ### Workaround
 
 Use `browser_evaluate` to dispatch the click in the iframe's own document context:
 
 ```js
-mcp_playwright_browser_evaluate({
+browser_evaluate({
   target: elementRef,
   function: "(button) => { button.click(); return { labelAfter: button.innerText }; }"
 });

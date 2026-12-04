@@ -2,10 +2,10 @@
 
 Use this when a session restarts and prior context may be missing.
 
-1. Locate the state file in `.copilot/state/`.
+1. Locate the state file in `.pp-state/`.
 2. Read and validate JSON structure.
 3. Find the active session via `activeSessionId`.
-4. Restore task list in `manage_todo_list` from the active session's `todos`.
+4. Restore the task list (`TaskCreate`) from the active session's `todos`.
 5. Confirm the active session's `currentPhase` and unresolved `blockers`.
 6. Scan `lessonsLearned` from **all** sessions (not just the active one) — apply any
    high-severity insights to the current session before continuing.

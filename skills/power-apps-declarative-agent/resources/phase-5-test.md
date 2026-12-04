@@ -141,7 +141,7 @@ What's NOT noise:
 
 ## Network trace expectations — what you WON'T see
 
-`mcp_playwright_browser_network_requests` (and Chrome DevTools' Network tab) will **not** show:
+`browser_network_requests` (and Chrome DevTools' Network tab) will **not** show:
 
 - Any MCP tool call from M365 to your Power Apps Custom MCP App
 - The Dataverse Web API calls your tool prompt makes

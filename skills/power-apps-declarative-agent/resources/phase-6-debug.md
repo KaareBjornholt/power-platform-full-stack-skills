@@ -113,7 +113,7 @@ You may instinctively reach for Chrome DevTools → Network to see "the call fro
 
 Everything else (tool dispatch, tool execution, Dataverse Web API calls the tool makes) is server-to-server. Use the Activity panel.
 
-`mcp_playwright_browser_network_requests` quirks (if you're automating):
+`browser_network_requests` quirks (if you're automating):
 
 - Schema requires `static: true|false` (boolean). Combining `filter` with `onlyMostRecent` is rejected.
 - Useful only for surfacing M365 chrome failures — never shows MCP calls.

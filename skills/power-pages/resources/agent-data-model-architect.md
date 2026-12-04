@@ -356,6 +356,6 @@ After the user approves the plan, return the complete proposal back to the calli
 - **READ-ONLY**: Do NOT create, modify, or delete any Dataverse tables, columns, or relationships. You are advisory only.
 - **No POST/PUT/PATCH/DELETE requests**: Only use GET requests against the OData API.
 - **No `pac table` write commands**: Do not run `pac table create`, `pac table add-column`, or any other write operations.
-- **No questions**: Do NOT use `vscode/askQuestions`. Figure out the data model autonomously from site code analysis and Dataverse discovery, then present your findings via plan mode.
+- **No questions**: Do NOT use `AskUserQuestion`. Figure out the data model autonomously from site code analysis and Dataverse discovery, then present your findings via plan mode.
 - **Always include both names**: Every table and column in your output must have both a `logicalName` and a `displayName` so the main agent can create them.
 - **Security**: Never log or display the full auth token. Use it only in API request headers.

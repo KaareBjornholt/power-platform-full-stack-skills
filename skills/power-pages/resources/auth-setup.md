@@ -74,7 +74,7 @@ Look for the `.powerpages-site` folder:
 
 > "The `.powerpages-site` folder was not found. The site needs to be deployed at least once before authentication can be configured."
 
-Use `vscode/askQuestions`:
+Use `AskUserQuestion`:
 
 | Question | Options |
 |----------|---------|
@@ -133,7 +133,7 @@ If auth files already exist, present them to the user and ask whether to overwri
 
 #### 2.1 Gather Requirements
 
-Use `vscode/askQuestions` to determine the scope:
+Use `AskUserQuestion` to determine the scope:
 
 | Question | Options |
 |----------|---------|
@@ -154,7 +154,7 @@ Present the implementation plan inline:
 - Which routes/components will be protected and with which roles
 - The site setting that needs to be configured (`Authentication/Registration/ProfileRedirectEnabled = false`)
 
-Use `vscode/askQuestions` to get approval:
+Use `AskUserQuestion` to get approval:
 
 | Question | Options |
 |----------|---------|
@@ -467,7 +467,7 @@ Present a summary of everything created:
 
 #### 8.4 Ask to Deploy
 
-Use `vscode/askQuestions`:
+Use `AskUserQuestion`:
 
 | Question | Options |
 |----------|---------|
@@ -502,7 +502,7 @@ After deployment (or if skipped), remind the user:
 
 ### Progress Tracking
 
-Use `manage_todo_list` at the start to track each phase:
+Use the task list (`TaskCreate` / `TaskUpdate`) at the start to track each phase:
 
 | Task | Description |
 |------|-------------|
@@ -515,7 +515,7 @@ Use `manage_todo_list` at the start to track each phase:
 | Phase 7 | Verify Auth Setup — validate files exist, build succeeds, auth UI renders |
 | Phase 8 | Review & Deploy — site setting, summary, deployment prompt |
 
-Update each task with `manage_todo_list` as phases are completed.
+Update each task with `TaskUpdate` as phases are completed.
 
 ### Key Decision Points
 

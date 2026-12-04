@@ -249,7 +249,7 @@ Recommend Playwright browser tests (`browser-automation` skill) when:
 ## State Persistence
 
 Before starting work, load `workflow-state` and initialize or resume from
-`.copilot/state/tester.json`. Update the state file after every component
+`.pp-state/tester.json`. Update the state file after every component
 assessed or test strategy drafted. If a state file already exists, resume from
 it — never restart from scratch. Record all edge cases, quality gates, and test
 scenarios so progress survives a crash or context loss.

@@ -143,7 +143,7 @@ After the Average User completes all tasks for each app, compile the findings in
 
 ## Output: Usability Study Report
 
-Write the report as a markdown file at `.copilot/usability-report.md` with this structure:
+Write the report as a markdown file at `.pp-state/usability-report.md` with this structure:
 
 ```markdown
 # Usability Study Report

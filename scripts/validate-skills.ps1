@@ -7,7 +7,7 @@
 
       1. Frontmatter    — every skills/*/SKILL.md has YAML frontmatter with
                           `name` and `description`; `name` matches its folder.
-      2. Description    — description is present and under the GitHub Copilot
+      2. Description    — description is present and under the Claude Code skill
                           limit (1024 chars). Warns as it approaches the limit.
       3. Cross-refs     — every relative link to a `resources/`, `scripts/`,
                           `assets/`, `samples/`, `./` or `../` .md/.ps1/.js/.html

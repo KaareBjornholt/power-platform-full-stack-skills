@@ -95,10 +95,10 @@ any comms between the agent, the widget, and an in-app control.
 |---|---|---|---|
 | 1 | PAC CLI authenticated to the right env | `pac org who` shows expected URL | `pac auth create --deviceCode` then `pac env select --environment <url>` |
 | 2 | Dataverse MCP server connected | `mcp_microsoft_dat_*` tools listed | Configure the Dataverse MCP server for this workspace |
-| 3 | Playwright MCP loaded | `mcp_playwright_browser_*` tools listed | Required for M365 Copilot testing |
+| 3 | Playwright MCP loaded | `mcp__…playwright__browser_*` tools listed (`/mcp` shows the server connected) | Required for M365 Copilot testing |
 | 4 | Node 18+ on PATH | `node --version` ≥ 18 | Only needed for the local `test-widget.ps1` harness |
 
-For credentials, environment URLs, or any value not safe to put through tool calls, ask the user to type it directly in the terminal — never via `vscode_askQuestions`.
+For credentials, environment URLs, or any value not safe to put through tool calls, ask the user to type it directly in the terminal — never via `AskUserQuestion`.
 
 ---
 

@@ -17,7 +17,7 @@ Guide the user through creating Dataverse tables, columns, and relationships for
 ## Core Principles
 
 - **Never create without approval**: Always present the full data model proposal and get explicit user confirmation before making any Dataverse changes.
-- **Use `manage_todo_list`**: Track all progress throughout all phases — create the todo list upfront with all phases before starting any work.
+- **Use the task list (`TaskCreate` / `TaskUpdate`)**: Track all progress throughout all phases — create the todo list upfront with all phases before starting any work.
 - **Resilient execution**: Refresh tokens proactively, check for existing tables before creating, and report failures without automated rollback.
 
 **Initial request:** $ARGUMENTS
@@ -43,7 +43,7 @@ Guide the user through creating Dataverse tables, columns, and relationships for
 
 **Actions**:
 
-1. Ask the user how they want to define the data model using the `vscode/askQuestions` tool:
+1. Ask the user how they want to define the data model using the `AskUserQuestion` tool:
 
    **Question**: "How would you like to define the data model for your site?"
 
@@ -136,7 +136,7 @@ Present the data model proposal directly to the user as a formatted message, inc
 
 ### 4.2 Get User Approval
 
-Use `vscode/askQuestions` to get approval:
+Use `AskUserQuestion` to get approval:
 
 | Question | Header | Options |
 |----------|--------|---------|
@@ -363,7 +363,7 @@ After the summary, suggest:
 
 ### Throughout All Phases
 
-- **Use `manage_todo_list`** to track progress at every phase
+- **Use the task list (`TaskCreate` / `TaskUpdate`)** to track progress at every phase
 - **Ask for user confirmation** at key decision points (see list below)
 - **Refresh tokens proactively** — re-acquire the Azure CLI token before any batch of API calls, especially if more than a few minutes have passed
 - **Report failures without rollback** — track each creation attempt and continue with remaining items on failure
@@ -377,7 +377,7 @@ After the summary, suggest:
 
 ### Progress Tracking
 
-Before starting Phase 1, create a task list with all phases using `manage_todo_list`:
+Before starting Phase 1, create a task list with all phases using `TaskCreate`:
 
 | Task subject | activeForm | Description |
 |-------------|------------|-------------|
@@ -390,7 +390,7 @@ Before starting Phase 1, create a task list with all phases using `manage_todo_l
 | Create relationships | Creating relationships | POST to OData API to create 1:N and M:N relationships |
 | Publish and verify | Publishing and verifying | Publish customizations, verify tables, write manifest, present summary |
 
-Mark each task `in_progress` when starting it and `completed` when done via `manage_todo_list`. This gives the user visibility into progress and keeps the workflow deterministic.
+Mark each task `in_progress` when starting it and `completed` when done via `TaskUpdate`. This gives the user visibility into progress and keeps the workflow deterministic.
 
 ---
 

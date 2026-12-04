@@ -132,7 +132,7 @@ CONSEQUENCES: [Positive, Negative, Risks]
 ## State Persistence
 
 Before starting work, load `workflow-state` and initialize or resume from
-`.copilot/state/solution-architect.json`. Update the state file after every major proposal,
+`.pp-state/solution-architect.json`. Update the state file after every major proposal,
 ADR, or revision. If a state file already exists, resume from it — never restart
 from scratch. Record all architecture decisions and alternatives considered so work
 survives a crash or context loss.

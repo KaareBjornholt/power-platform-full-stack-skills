@@ -87,15 +87,15 @@ Set these programmatically right after provisioning:
 - **Get updates early** (recommended for dev): put the environment on the **Monthly** release channel (org column `releasechannel`) so it previews features first — or create it as *Get new features early* (early release cycle, at creation time).
 - **Microsoft 365 Copilot in apps** — the tenant + search + app chain; identifiers and set-methods in [`admin-portal-settings.md`](../../dataverse-prerequisites/resources/admin-portal-settings.md) §B/§E.
 - **AI app features** (M365 Copilot *Always*, form fill, AI charts) are settings-framework values — see [`admin-portal-settings.md`](../../dataverse-prerequisites/resources/admin-portal-settings.md) §E Goal 3.
-- **Dataverse MCP server** for VS Code — see [§3](#3-enable-the-dataverse-mcp-server-for-vs-code).
+- **Dataverse MCP server** for Claude Code — see [§3](#3-enable-the-dataverse-mcp-server-for-claude-code).
 
 > Discover the exact Organization-table column names with `pac env list-settings --filter <keyword>`. A couple of governance toggles (the MCP master/preview switch, the Dataverse-intelligence switch) have **no `pac`/API surface**; the full matrix of what's scriptable vs not is in [`admin-portal-settings.md`](../../dataverse-prerequisites/resources/admin-portal-settings.md) §D.
 
 ---
 
-## 3. Enable the Dataverse MCP server (for VS Code)
+## 3. Enable the Dataverse MCP server (for Claude Code)
 
-The **Microsoft Copilot Studio** client is on by default; VS Code (GitHub Copilot) and other non-Microsoft clients must be enabled **per environment** — which is a Web API call, not a portal click. Full reference — app IDs, cost, security — is [`admin-portal-settings.md`](../../dataverse-prerequisites/resources/admin-portal-settings.md) §A.
+The **Microsoft Copilot Studio** client is on by default; the Dataverse CLI proxy that Claude Code uses, and other non-Microsoft clients, must be enabled **per environment** — which is a Web API call, not a portal click. Full reference — app IDs, cost, security — is [`admin-portal-settings.md`](../../dataverse-prerequisites/resources/admin-portal-settings.md) §A.
 
 1. **Enable the client via the Web API** — the allow-list is the Dataverse table **`allowedmcpclient`**; set `isenabled=true` on the row for your client:
 
@@ -106,7 +106,7 @@ The **Microsoft Copilot Studio** client is on by default; VS Code (GitHub Copilo
    PATCH {envUrl}/api/data/v9.2/allowedmcpclients(<id>)   { "isenabled": true }
    ```
 
-   Rows are **pre-seeded** and usually already enabled (`Microsoft GitHub Copilot App` → `aebc6443-…` for direct HTTP; `Dataverse MCP CLI tool` → `0c412cc3-…` for the `npx @microsoft/dataverse` proxy), so you typically just PATCH `isenabled=true` on the matching row.
+   Rows are **pre-seeded** and usually already enabled (`Dataverse MCP CLI tool` → `0c412cc3-…` for the `npx @microsoft/dataverse` proxy that Claude Code uses; `Microsoft GitHub Copilot App` → `aebc6443-…` for GitHub Copilot's direct HTTP), so you typically just PATCH `isenabled=true` on the matching row.
 2. **Tenant admin consent** (one-time, Entra) — required for the client app ID. Not a Dataverse API action; see [`admin-portal-settings.md`](../../dataverse-prerequisites/resources/admin-portal-settings.md) §A.3.
 
 > The MCP server master switch is **on by default** (and the `/api/mcp_preview` preview switch off) — both are governance feature settings with no `pac`/API surface, so a normal setup leaves them as-is. Verified spec: [`admin-portal-settings.md`](../../dataverse-prerequisites/resources/admin-portal-settings.md) §E.
@@ -123,7 +123,7 @@ pac env who      # confirm the active environment
 pac auth list    # review / switch profiles
 ```
 
-- For **GitHub Copilot ↔ Dataverse MCP** in VS Code, add the `.vscode/mcp.json` server entry — see [`../../dataverse-solution-web-api/resources/mcp-server-setup.md`](../../dataverse-solution-web-api/resources/mcp-server-setup.md).
+- For **Claude Code ↔ Dataverse MCP**, add the server with `claude mcp add` (or a `.mcp.json` entry) — see [`../../dataverse-solution-web-api/resources/mcp-server-setup.md`](../../dataverse-solution-web-api/resources/mcp-server-setup.md).
 - Scaffold the repo now: a folder for the eventual unpacked solution and a `.gitignore` excluding `bin/`, `obj/`, `node_modules/`, `out/`, `*.zip`. The actual `pac solution clone` / `unpack` runs once the solution exists (next).
 
 ---

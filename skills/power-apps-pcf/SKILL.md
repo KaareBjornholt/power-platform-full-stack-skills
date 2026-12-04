@@ -56,4 +56,4 @@ Start with the resource that matches what you're doing — each is loaded on dem
 
 ## Persisting lessons
 
-When you hit a new PCF platform quirk, add it to the resource file that owns the topic (e.g. [`resources/troubleshooting.md`](resources/troubleshooting.md) or [`resources/grid-customizer.md`](resources/grid-customizer.md)) rather than only to a project's `.copilot/state` — see the **workflow-state** skill, rule 10.
+When you hit a new PCF platform quirk, add it to the resource file that owns the topic (e.g. [`resources/troubleshooting.md`](resources/troubleshooting.md) or [`resources/grid-customizer.md`](resources/grid-customizer.md)) rather than only to a project's `.pp-state` — see the **workflow-state** skill, rule 10.

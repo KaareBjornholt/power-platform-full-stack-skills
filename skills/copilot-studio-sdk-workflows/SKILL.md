@@ -1,7 +1,7 @@
 ---
 name: copilot-studio-sdk-workflows
 description: >-
-  Code-first (SDK-first) authoring of WORKFLOWS in the new Copilot Studio experience — the standalone
+  Code-first authoring of WORKFLOWS in the new Copilot Studio experience — the standalone
   versioned orchestrator replacing classic Agent Flows and event-triggered Power Automate. Covers the node
   inventory (Agent, Classify, M365 Copilot, Human review, Connector, Function, Variable, If/Else, Loop, Note)
   and what does NOT exist (no Switch/Compose/Condition/Topics), the Classify intent-router pattern, Agent

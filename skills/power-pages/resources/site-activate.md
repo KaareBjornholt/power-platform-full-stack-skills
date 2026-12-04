@@ -140,7 +140,7 @@ Look for `powerpages.config.json` in the current directory or one level of subdi
 **/powerpages.config.json
 ```
 
-Read the file and extract the `siteName` field. If not found, ask the user for the site name using `vscode/askQuestions`.
+Read the file and extract the `siteName` field. If not found, ask the user for the site name using `AskUserQuestion`.
 
 #### 2.2 Generate Subdomain Suggestion
 
@@ -162,7 +162,7 @@ This outputs a string like `site-a3f2b1`. Resolve the correct site URL domain fr
 | `UsGovDod` | `appsplatform.us` |
 | `China` | `powerappsportals.cn` |
 
-Present the generated subdomain to the user and ask them to accept or enter their own using `vscode/askQuestions`:
+Present the generated subdomain to the user and ask them to accept or enter their own using `AskUserQuestion`:
 
 | Question | Header | Options |
 |----------|--------|---------|
@@ -202,7 +202,7 @@ If neither method returns a result — or if the only record you found was creat
 
 ### Actions
 
-Present all activation parameters to the user using `vscode/askQuestions`:
+Present all activation parameters to the user using `AskUserQuestion`:
 
 | Question | Header | Options |
 |----------|--------|---------|
@@ -487,7 +487,7 @@ After the summary, suggest:
 
 ### Progress Tracking
 
-Use `manage_todo_list` at the start to track progress through each phase:
+Use the task list (`TaskCreate` / `TaskUpdate`) at the start to track progress through each phase:
 
 | Task | Description |
 |------|-------------|
@@ -497,7 +497,7 @@ Use `manage_todo_list` at the start to track progress through each phase:
 | Phase 4 | Activate & Poll — POST to websites API, poll Operation-Location URL, handle result |
 | Phase 5 | Present Summary — show site URL and next steps |
 
-Mark each task complete with `manage_todo_list` as you finish each phase.
+Mark each task complete with `TaskUpdate` as you finish each phase.
 
 ### Key Decision Points
 

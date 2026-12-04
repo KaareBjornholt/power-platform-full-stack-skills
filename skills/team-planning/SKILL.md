@@ -22,8 +22,8 @@ risks, security gaps, edge cases, UX gaps, and testing strategy are challenged a
 2. **The Critic writes NO artifacts.** Their only job is to challenge and find flaws.
 3. **Diagrams first.** Every concept, workflow, data model, and user journey MUST be communicated
    via Mermaid diagrams before or alongside prose. Diagrams are the primary communication tool —
-   text descriptions supplement diagrams, not the other way around. Use `renderMermaidDiagram`
-   to render them visually. At minimum the plan must include:
+   text descriptions supplement diagrams, not the other way around. Write each as a fenced
+   `mermaid` code block so it renders in markdown viewers. At minimum the plan must include:
    - **ERD** (`erDiagram`) for the data model (Data Modeler)
    - **User journey flowcharts** (`flowchart`) for each key workflow (UX Designer)
    - **Process/status flow** (`stateDiagram` or `flowchart`) for approval and lifecycle states
@@ -54,7 +54,7 @@ risks, security gaps, edge cases, UX gaps, and testing strategy are challenged a
 9. **Schema creation can be parallelized.** When implementation starts, reference
    `../dataverse-solution-web-api/resources/ops-parallelization.md` for the dependency graph.
    Multiple tables can be built simultaneously by separate agents.
-10. **Persist planning state to disk.** Use the shared `workflow-state` skill (`../workflow-state/SKILL.md`) and keep state synchronized with `manage_todo_list` and phase transitions.
+10. **Persist planning state to disk.** Use the shared `workflow-state` skill (`../workflow-state/SKILL.md`) and keep state synchronized with the task list (`TaskCreate` / `TaskUpdate`) and phase transitions.
 11. **Produce ONE canonical semantic model (by default).** The consolidated plan is turned into a single, validated architecture model via the [`solution-architecture-modelling`](../solution-architecture-modelling/SKILL.md) skill (Phase 5b). Every specialist contributes its slice to the **same** model — the Data Modeler owns `model/data/**`, the UX Designer owns `model/ui/**` + `prototype.html`, the Solution Architect/ALM Engineer own `model/architecture/**`, the Tester owns `model/governance/test-cases.yaml`, and The Critic challenges `model/governance/**`. The model is the build contract handed to implementation, and the user reviews it in the **model explorer** before any code is written. Do this by default; **skip architecture modelling only when the user explicitly asks not to** (e.g. "skip the model", "no architecture model", "just a quick plan").
 
 ## The Team
@@ -69,7 +69,7 @@ risks, security gaps, edge cases, UX gaps, and testing strategy are challenged a
 
 ## Workflow
 
-Before Phase 1, load `../workflow-state/SKILL.md`, then initialize planning state and keep it synchronized with `manage_todo_list`.
+Before Phase 1, load `../workflow-state/SKILL.md`, then initialize planning state and keep it synchronized with the task list (`TaskCreate` / `TaskUpdate`).
 
 ### Phase 1 — Gather Requirements (Lead)
 
@@ -351,7 +351,7 @@ must exist and be navigable.
 
 The Lead collects all five agents' final outputs and consolidates into
 the plan template defined in `resources/plan-template.md`. **Save the consolidated plan
-to `docs/plan.md`** — all planning deliverables live in the `docs/` folder, not `.copilot/`.
+to `docs/plan.md`** — all planning deliverables live in the `docs/` folder, not `.pp-state/`.
 The Tester's test plan
 is included as a dedicated section (Section 15: Test Plan) and the ALM Engineer's
 strategy is included as a dedicated section (Section 16: ALM Strategy) in the consolidated plan.

@@ -17,7 +17,7 @@ workflow-state Gates B and G.
    lesson learned, add it to `lessonsLearned` in the active session with appropriate
    category and severity.
 
-4. **Update todos** (Gate B) — mark the completed todo in `manage_todo_list` AND sync
+4. **Update todos** (Gate B) — mark the completed task with `TaskUpdate` AND sync
    the state file's `todos` array in the same step. Drift between in-memory todos and
    state file is a defect.
 

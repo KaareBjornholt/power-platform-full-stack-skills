@@ -14,7 +14,7 @@ Use this skill to create a new plan, critique an existing plan, assess implement
 
 This skill is the architecture-modelling and review layer of the Power Platform skill set. It produces the canonical model and review pack; it does not build the solution.
 
-- **Persist progress with [`workflow-state`](../workflow-state/SKILL.md).** Modelling and review span multiple phases, so create `.copilot/state/<workflow>.json` before the first step and keep it synchronized with `manage_todo_list` on every phase and step transition. Read state first on resume; never restart from scratch when a state file exists.
+- **Persist progress with [`workflow-state`](../workflow-state/SKILL.md).** Modelling and review span multiple phases, so create `.pp-state/<workflow>.json` before the first step and keep it synchronized with the task list (`TaskCreate` / `TaskUpdate`) on every phase and step transition. Read state first on resume; never restart from scratch when a state file exists.
 - **Plan first, then model.** Use [`team-planning`](../team-planning/SKILL.md) to run multi-agent planning of a new solution, then use this skill to turn the agreed plan into a validated architecture contract.
 - **Hand the validated model to the build skills.** Dataverse schema goes to [`dataverse-solution-web-api`](../dataverse-solution-web-api/SKILL.md); experiences and automation go to [`power-apps-code-apps`](../power-apps-code-apps/SKILL.md), [`power-apps-genpage`](../power-apps-genpage/SKILL.md), [`power-apps-pcf`](../power-apps-pcf/SKILL.md), [`power-pages`](../power-pages/SKILL.md), and [`power-apps-declarative-agent`](../power-apps-declarative-agent/SKILL.md); deployment and ALM go to [`powerplatform-alm`](../powerplatform-alm/SKILL.md). A coding agent builds only what the model declares.
 
@@ -70,7 +70,7 @@ Load references as needed; do not copy every optional record or view merely to i
 
 ## Authoring workflow
 
-Work through these phases in order. Track progress in the shared [`workflow-state`](../workflow-state/SKILL.md) file and `manage_todo_list`, syncing on every phase transition so a context reset can resume mid-model.
+Work through these phases in order. Track progress in the shared [`workflow-state`](../workflow-state/SKILL.md) file and the task list (`TaskCreate` / `TaskUpdate`), syncing on every phase transition so a context reset can resume mid-model.
 
 ### 1. Establish the review boundary
 

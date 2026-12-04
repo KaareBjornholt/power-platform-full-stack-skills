@@ -537,5 +537,5 @@ Read `resources/dataverse-crud-patterns.md` for complete patterns.
 - [ ] Navigation and styling correct
 - [ ] `getContext()` returns valid data
 - [ ] README.md documents setup, dev, and deploy
-- [ ] Workflow state updated — mark deployment phase complete in `.copilot/state/*.json`
+- [ ] Workflow state updated — mark deployment phase complete in `.pp-state/*.json`
 - [ ] Version in UI footer matches `package.json` version

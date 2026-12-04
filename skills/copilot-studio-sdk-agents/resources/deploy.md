@@ -50,9 +50,9 @@ $after = Invoke-RestMethod -Method Patch -Headers $ph -Uri "$api/skills($skillId
 - **Diff before writing**: if `$before.body -eq $body`, skip the PATCH (no-op).
 - **The table is `skills` in the OData path** (`/api/data/v9.2/skills`) even though the logical table is
   `skill`.
-- **VS Code autosave OFF gotcha**: `replace_string_in_file` updates the editor buffer but may not hit disk, so
-  the pushed body can be stale. Ensure the file is saved (Ctrl+S) or write via a tool that always hits disk
-  before running the push.
+- **Unsaved-editor gotcha**: if you (the human) edited a file in an editor with autosave OFF, the pushed
+  body can be stale. Save the file (Ctrl+S) before running the push. Claude Code's `Edit`/`Write` tools
+  always write to disk, so this only bites on hand edits.
 
 ## Companion scripts
 

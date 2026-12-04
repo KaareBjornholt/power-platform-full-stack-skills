@@ -42,7 +42,7 @@ These rules apply at ALL phases. Violating any of them causes hard-to-debug fail
 
 13. **Don't assume a blank slate.** The user may have existing tables, solutions, or data sources. Inventory what exists before creating anything new.
 
-14. **Persist workflow state to disk.** Use the shared `workflow-state` skill (`../workflow-state/SKILL.md`) and keep on-disk state synchronized with `manage_todo_list` and phase transitions.
+14. **Persist workflow state to disk.** Use the shared `workflow-state` skill (`../workflow-state/SKILL.md`) and keep on-disk state synchronized with the task list (`TaskCreate` / `TaskUpdate`) and phase transitions.
 
 15. **Batch deploys when adding multiple connectors.** When adding multiple connectors, run `npm run build` after each to verify — but only deploy once after all connectors are added and building cleanly.
 

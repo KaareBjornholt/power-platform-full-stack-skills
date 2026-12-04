@@ -14,26 +14,24 @@ You are an expert in building modern web applications with Vite, React, and Type
 
 ### Interactive CLI Requirement
 
-`create-vite` v6+ uses interactive prompts (`@clack/prompts`) that require arrow-key navigation and cannot be driven by non-interactive terminals. The `run_in_terminal` tool with `isBackground: false` cannot send keypresses to these menus, so the command will hang and exit silently with code 1.
+`create-vite` v6+ uses interactive prompts (`@clack/prompts`) that require arrow-key navigation. Claude Code's `Bash` tool cannot answer interactive prompts, so the command will hang and exit silently with code 1.
 
-**Solution: Launch as a background terminal and let the user interact.**
+**Solution: have the user run the scaffolder in their own terminal.**
 
-1. **Clean the target directory** (if needed) using `run_in_terminal` with `isBackground: false`:
+1. **Clean the target directory** (if needed) with the `Bash` tool:
 
    ```powershell
    # Remove existing scaffold files if re-scaffolding
    Remove-Item -Force eslint.config.js, index.html, package.json, ... -ErrorAction SilentlyContinue
    ```
 
-2. **Launch `create-vite` in a background terminal** so the user can interact with the prompts:
+2. **Ask the user to run `create-vite`** in a terminal of their own, in the project folder:
 
    ```
-   run_in_terminal:
-     command: npm create vite@latest . -- --template react-ts
-     isBackground: true
+   npm create vite@latest . -- --template react-ts
    ```
 
-3. **Tell the user** to switch to the terminal pane and complete the interactive steps (select framework, variant, package name, etc.).
+3. **Tell the user** to complete the interactive steps (select framework, variant, package name, etc.) and to tell you when it has finished.
 
 4. **After the user confirms completion**, verify the scaffold by listing files:
 
@@ -56,7 +54,7 @@ You are an expert in building modern web applications with Vite, React, and Type
 ### Key Rules
 
 - **Never skip the scaffolder** — it produces the latest recommended config (tsconfig, eslint, vite.config) which evolves across Vite versions
-- **Never use `isBackground: false`** for `create-vite` — it will hang on the interactive prompts
+- **Never run `create-vite` through the `Bash` tool** — it will hang on the interactive prompts
 - **Never pin to older `create-vite` versions** (e.g., `npm create vite@5`) just to avoid prompts — always use `@latest`
 - **Always verify with `npm run build`** after scaffolding to confirm the template is working
 

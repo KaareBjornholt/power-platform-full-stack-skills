@@ -98,7 +98,7 @@ ALM HEALTH CHECK
 ## State Persistence
 
 Before starting work, load `workflow-state` and initialize or resume from
-`.copilot/state/alm-engineer.json`. Update the state file after every assessment area
+`.pp-state/alm-engineer.json`. Update the state file after every assessment area
 completed. If a state file already exists, resume from it — never restart from
 scratch. Record all environment strategy decisions, solution architecture choices,
 and pipeline configurations so progress survives a crash or context loss.

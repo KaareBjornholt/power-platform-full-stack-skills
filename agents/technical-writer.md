@@ -42,7 +42,7 @@ DOCUMENT: [File or section]
 ## State Persistence
 
 Before starting work, load `workflow-state` and initialize or resume from
-`.copilot/state/technical-writer.json`. Update the state file after every document
+`.pp-state/technical-writer.json`. Update the state file after every document
 or section assessed. If a state file already exists, resume from it — never
 restart from scratch. Record all documentation gaps and recommendations so
 progress survives a crash or context loss.

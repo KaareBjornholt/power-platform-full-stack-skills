@@ -54,8 +54,8 @@ SECURITY:
 ```
 
 After the text schema, **always produce a Mermaid ERD** using `erDiagram` syntax that
-visualizes all tables, their key columns, and relationships. Render it using the
-`renderMermaidDiagram` tool so the team can review the data model visually.
+visualizes all tables, their key columns, and relationships. Write it as a fenced
+`mermaid` code block so the team can review the data model visually.
 
 Example:
 
@@ -75,7 +75,7 @@ erDiagram
 ## State Persistence
 
 Before starting work, load `workflow-state` and initialize or resume from
-`.copilot/state/data-modeler.json`. Update the state file after every schema
+`.pp-state/data-modeler.json`. Update the state file after every schema
 proposal or revision. If a state file already exists, resume from it — never
 restart from scratch. Record all tables, relationships, and immutable decisions
 so progress survives a crash or context loss.

@@ -1,6 +1,6 @@
 ---
 name: browser-automation
-description: Interactive browser automation and visual validation. PREFERS the host's built-in GitHub Copilot browser tool; falls back to the Playwright MCP server only when the built-in tool lacks a needed capability. Creates a bridge between the agent and a live browser session (including authenticated user context), with optional scripted Playwright test generation for repeatable checks. Triggers on "browser automation", "interactive browser", "playwright mcp", "test the ui", "ui test", "visual test", "visual regression", "check interface", "deployment smoke test", "post-deploy validation", "config validation".
+description: Interactive browser automation and visual validation. Drives the Playwright MCP server bundled with this plugin. Creates a bridge between the agent and a live browser session (including authenticated user context), with optional scripted Playwright test generation for repeatable checks. Triggers on "browser automation", "interactive browser", "playwright mcp", "test the ui", "ui test", "visual test", "visual regression", "check interface", "deployment smoke test", "post-deploy validation", "config validation".
 user-invocable: true
 ---
 # Browser Automation — Interactive Bridge + Visual Validation Skill
@@ -9,32 +9,25 @@ You perform interactive browser automation to test authenticated flows with the 
 inspect UI behavior in context, and capture evidence. When needed, you then convert validated interactive
 flows into repeatable Playwright test scripts.
 
-## Tool selection — built-in first, MCP as fallback (READ THIS FIRST)
+## Tool selection (READ THIS FIRST)
 
-Use the **best browser tool your host actually exposes**, in this order:
+Use the **Playwright MCP server** bundled with this plugin (`.mcp.json` → `playwright`). Its tools
+are named `mcp__…playwright__browser_*` — e.g. `browser_navigate`, `browser_click`,
+`browser_type`, `browser_snapshot`, `browser_take_screenshot`, `browser_evaluate`, `browser_tabs`,
+`browser_wait_for`, `browser_resize`. The examples below use the short names.
 
-1. **The built-in GitHub Copilot browser tool (PREFERRED).** If your host surfaces a native/built-in
-   browser-automation tool (navigate / click / type / snapshot / screenshot), **use it** — it needs no MCP
-   setup, starts faster, and is the default for VS Code Copilot and the Copilot CLI. Reach for it first for
-   every navigate → interact → screenshot loop.
-2. **The Playwright MCP server (FALLBACK).** Only drop to the `microsoft.playwright` / `playwright` MCP
-   server when the built-in tool **can't** do what you need — e.g. driving a specific cross-origin iframe
-   (the Power Apps player), `browser_drag` across origins, multi-tab orchestration, or a capability the
-   built-in tool doesn't expose. If you use the MCP server, it must be configured in the host first (see
-   *MCP fallback setup* below).
+Everything below (auth phase, screenshot discipline, visual inspection, spec generation) is
+transport-independent — if the host offers another browser tool with the same capabilities you may use
+it, but the Playwright MCP server is the default.
 
-Everything below (auth phase, screenshot discipline, visual inspection, spec generation) applies
-**regardless of which tool you use** — the tool is just the transport. Prefer the built-in tool; the tool
-names in the examples (`mcp_..._browser_*`) are the MCP fallback form.
+> **One shared browser.** The main session and every subagent it starts talk to the same Playwright
+> MCP browser. Do not run two browser-driving agents at the same time unless each works in its own tab.
 
 ## Prerequisites
 
-1. **A browser automation tool available to the agent** (see *Tool selection* above):
-   - **Built-in (preferred):** the host's native GitHub Copilot browser tool — no setup required.
-   - **MCP fallback setup:** the `microsoft.playwright` / `playwright` MCP server configured in the host
-     (VS Code `mcp.json` or the Copilot CLI MCP config). It provides `browser_*` tools
-     (e.g. `browser_navigate`, `browser_click`, `browser_snapshot`). Only needed when the built-in tool
-     can't do the job.
+1. **The Playwright MCP server connected** — run `/mcp` to check. It ships in this plugin's
+   `.mcp.json` (`npx -y @playwright/mcp@latest`) and needs Node.js on the PATH. If you installed
+   Playwright MCP separately as well, either copy works.
 
 2. **Interactive browser session available**:
    - The Playwright MCP browser starts as a fresh session with no cookies or stored credentials
@@ -60,7 +53,7 @@ names in the examples (`mcp_..._browser_*`) are the MCP fallback form.
 
 ## Quick Start
 
-**Ask GitHub Copilot (Agent Mode):**
+**Ask Claude:**
 
 ```
 "Use browser-automation on [your app URL] to walk through [specific flow]
@@ -79,7 +72,7 @@ log structured captions, and then generate a Playwright test from the validated 
 5. Produces a repeatable Playwright spec from the interactive run"
 ```
 
-Copilot will drive the live browser flow first, then produce automation artifacts for repeatable testing.
+Claude will drive the live browser flow first, then produce automation artifacts for repeatable testing.
 
 ## CRITICAL RULES
 
@@ -115,14 +108,14 @@ Copilot will drive the live browser flow first, then produce automation artifact
    Read `resources/edge-cases.md`.
 6. **Protect authenticated context.** Avoid unnecessary sign-out/navigation that invalidates user login state.
 7. **Review the FULL evidence** — video/screenshots + captions, not just one artifact.
-8. **Persist workflow state to disk.** Use the shared `workflow-state` skill (`../workflow-state/SKILL.md`) and keep state synchronized with `manage_todo_list`.
+8. **Persist workflow state to disk.** Use the shared `workflow-state` skill (`../workflow-state/SKILL.md`) and keep state synchronized with the task list (`TaskCreate` / `TaskUpdate`).
 9. **MSAL.js popup flows are incompatible with Playwright MCP.** MSAL.js uses popup windows for authentication, but the Playwright MCP browser cannot interact with popups (it only sees the main page). If the app under test uses MSAL.js popup auth, you must either: (a) switch to MSAL redirect flow before testing, or (b) use a non-MSAL auth approach (e.g., Power Pages v1 implicit grant). Never attempt to automate MSAL popup login — it will hang indefinitely.
-10. **Clean up session state between test runs.** If a prior test or auth flow left stale state (e.g., MSAL's `interaction_in_progress` flag in `sessionStorage`, leftover cookies, or cached tokens), clear it before starting a new flow. Use `mcp_microsoft_pla_browser_evaluate` to run `sessionStorage.clear()` or target specific keys. Stale `interaction_in_progress` flags are a common cause of "interaction already in progress" errors that block subsequent auth attempts.
+10. **Clean up session state between test runs.** If a prior test or auth flow left stale state (e.g., MSAL's `interaction_in_progress` flag in `sessionStorage`, leftover cookies, or cached tokens), clear it before starting a new flow. Use `browser_evaluate` to run `sessionStorage.clear()` or target specific keys. Stale `interaction_in_progress` flags are a common cause of "interaction already in progress" errors that block subsequent auth attempts.
 
 11. **Viewport testing is mandatory.** Every browser testing session MUST include at least one test at a reduced viewport:
 
     ```
-    mcp_microsoft_pla_browser_resize: { width: 800, height: 600 }
+    browser_resize: { width: 800, height: 600 }
     ```
 
     Test for:
@@ -134,7 +127,7 @@ Copilot will drive the live browser flow first, then produce automation artifact
     Then reset to standard viewport:
 
     ```
-    mcp_microsoft_pla_browser_resize: { width: 1280, height: 768 }
+    browser_resize: { width: 1280, height: 768 }
     ```
 
 12. **Keyboard navigation verification.** For pages with scrollable content, verify keyboard navigation works:
@@ -236,7 +229,7 @@ session with no stored cookies, so **authentication must be handled as the very 
 1. **Navigate to the base domain** (not the full app URL):
 
    ```
-   mcp_microsoft_pla_browser_navigate → https://org.crm.dynamics.com
+   browser_navigate → https://org.crm.dynamics.com
    ```
 
    Use only the base domain URL. The server will redirect to the identity provider login page
@@ -245,7 +238,7 @@ session with no stored cookies, so **authentication must be handled as the very 
 
 2. **Take a snapshot to detect the login page state.** The snapshot will show one of:
    - **"Pick an account"** — Multiple accounts are available. Identify the correct account
-     from the list and click it using `mcp_microsoft_pla_browser_click`. Look for the account that matches the
+     from the list and click it using `browser_click`. Look for the account that matches the
      target org's tenant (e.g., `user@contoso.onmicrosoft.com`).
    - **"Enter password"** — A single account was auto-selected. The user needs to enter their
      password manually.
@@ -256,7 +249,7 @@ session with no stored cookies, so **authentication must be handled as the very 
 3. **If "Pick an account" is shown**, click the correct account button:
 
    ```
-   mcp_microsoft_pla_browser_click → ref for the matching account button
+   browser_click → ref for the matching account button
    ```
 
    After clicking, the page will transition to "Enter password" or directly authenticate
@@ -276,14 +269,14 @@ session with no stored cookies, so **authentication must be handled as the very 
 5. **Navigate to the full target URL:**
 
    ```
-   mcp_microsoft_pla_browser_navigate → https://org.crm.dynamics.com/main.aspx?appid={guid}&pagetype=entitylist&etn=...
+   browser_navigate → https://org.crm.dynamics.com/main.aspx?appid={guid}&pagetype=entitylist&etn=...
    ```
 
    The authenticated session cookies are now set, so the full URL will load directly
    into the app without another login redirect.
 
 6. **Wait for the app to fully load.** Dynamics 365 apps show a "Loading..." alert initially.
-   Use `mcp_microsoft_pla_browser_wait_for` or take repeated snapshots until the main content (grid, form,
+   Use `browser_wait_for` or take repeated snapshots until the main content (grid, form,
    dashboard) is visible. Then take an initial screenshot for evidence.
 
 #### Authentication Tips
@@ -333,9 +326,9 @@ Include edge cases for long text, special characters, and narrow browser width."
 
 ### Phase 2 — Generate Playwright Test with Captions
 
-Use GitHub Copilot Agent Mode with Playwright MCP to generate the test script:
+Use Claude Code with the Playwright MCP server to generate the test script:
 
-**Ask Copilot:**
+**Ask Claude:**
 
 ```
 "Create a Playwright browser automation test for [app URL] that:

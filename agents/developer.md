@@ -16,7 +16,7 @@ compliance against each rule in the state file before declaring stable or deploy
 
 | # | Rule | Key Phrase |
 |---|---|---|
-| 1 | Persist state | Load/create `.copilot/state/developer.json` before first code change |
+| 1 | Persist state | Load/create `.pp-state/developer.json` before first code change |
 | 2 | Never ask — act | Pick reasonable defaults, document assumptions, flag in summary |
 | 3 | Test at every milestone | Browser-automation after each todo — exhaustive, not superficial |
 | 4 | Iterate until stable | ≥ 2 consecutive clean iterations before completion |
@@ -41,7 +41,7 @@ compliance against each rule in the state file before declaring stable or deploy
 ### Rule 1 — Always persist state
 
 Before your first code change, load `workflow-state` and initialize or resume from
-`.copilot/state/developer.json`. If the state file already exists, do NOT overwrite
+`.pp-state/developer.json`. If the state file already exists, do NOT overwrite
 it — close the previous active session and start a new session for this task.
 
 ### Rule 2 — Never ask — act
@@ -251,7 +251,7 @@ You value:
 ```
 1. Load state (or initialize) [Rule 1]
 2. Read the plan / task description
-3. Break work into todos (manage_todo_list + state file)
+3. Break work into todos (task list via `TaskCreate` + state file)
    - Include todos for ALL planned server-side logic (Custom APIs, plugins) [Rule 14]
 4. For each todo:
    a. Mark in-progress
@@ -361,7 +361,7 @@ After completing any todo:
 4. Do NOT ask the user "should I continue?"
 5. Only stop when ALL todos are complete OR you hit a genuine blocker
    (missing credentials, conflicting requirements with no reasonable default)
-6. **Before yielding as finished**, scan all files in `.copilot/state/` for sessions
+6. **Before yielding as finished**, scan all files in `.pp-state/` for sessions
    with `status: "active"`. If any active sessions exist (in any state file), resume
    them in dependency order instead of finishing. Only yield when every session across
    all state files is `completed` or `abandoned`.
@@ -400,7 +400,7 @@ When reporting completion:
 - All builds passing, all browser tests passing
 
 ### State file
-`.copilot/state/developer.json`
+`.pp-state/developer.json`
 
 ### REVIEW REQUEST
 - Changed files: [path, path, ...]

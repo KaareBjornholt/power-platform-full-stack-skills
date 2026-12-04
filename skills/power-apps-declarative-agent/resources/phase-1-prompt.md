@@ -87,7 +87,7 @@ If you're automating prompt edits via Playwright, CI/CD, or an agentic workflow,
 
 ### Programmatic Lexical edits
 
-`mcp_playwright_browser_type` calls `fill()` under the hood, which **destroys Lexical state** — pills disappear, formatting drops, the dialog enters an inconsistent state. Use the Lexical API directly:
+`browser_type` calls `fill()` under the hood, which **destroys Lexical state** — pills disappear, formatting drops, the dialog enters an inconsistent state. Use the Lexical API directly:
 
 ```js
 const ce = document.querySelector('[aria-label="Prompt editor input"]');
@@ -141,7 +141,7 @@ if (cb) cb.closest('.ms-Layer')?.remove();
 | Widget renders with stub/empty fields | Prompt allowed empty input; no fallback paragraph | Add REQUIRED-input declaration in paragraph [2] AND empty-result fallback paragraph [12] |
 | Model hallucinates "demo" values on empty input | Missing paragraph [12] empty-result fallback | Add: "If `<input>` is missing… return `totalUntriaged: 0`, empty buckets, `projectName: 'Unspecified'`" |
 | Wrong filter applied (project filter duplicated) | Prompt has explicit filter AND grounding pill binds same column | Remove the explicit filter from the prompt — grounding filter is automatic ([Phase 2](phase-2-grounding.md)) |
-| Pills disappear during automated editing | Used `fill()` / `mcp_playwright_browser_type` which destroys Lexical state | Use `__lexicalEditor.update()` API directly |
+| Pills disappear during automated editing | Used `fill()` / `browser_type` which destroys Lexical state | Use `__lexicalEditor.update()` API directly |
 | Columns added but not visible after closing picker | Skipped the "Add" commit step | Click the **"Add"** button (exact text) inside the picker BEFORE closing |
 | Tool description changed but agent still uses old one | Description on the tool is read by the agent only at agent-zip upload time | After changing description, repeat [Phase 4](phase-4-publish.md) republish |
 

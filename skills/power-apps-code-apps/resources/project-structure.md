@@ -12,7 +12,7 @@ Not every project needs all folders — include only the ones relevant to the so
 
 ```
 <project-root>/
-├── .copilot/                  # Agent workflow state — plans, state files, reports
+├── .pp-state/                 # Agent workflow state — plans, state files, reports
 ├── .github/                   # CI/CD workflows (GitHub Actions)
 ├── .vscode/                   # VS Code workspace settings
 ├── code-app/                  # Power Apps Code App (Vite + React + TS)
@@ -81,7 +81,7 @@ environments (dev → test → prod).
 - The `.sln` file at the project root ties plugin + tests together
 - Plugin registration is handled by `scripts/deploy-custom-api.ps1`, not manual registration
 
-### `.copilot/` — Agent State
+### `.pp-state/` — Agent State
 
 - `state/` — workflow state files consumed by the Developer agent
 - This entire folder may be git-ignored if state is transient
@@ -91,7 +91,7 @@ environments (dev → test → prod).
 - `plan.md` — the consolidated implementation plan
 - `wireframes/` — clickable HTML wireframes produced by the `ui-wireframes` skill
 - `reports/` — code review and usability reports
-- All planning deliverables go here, not in `.copilot/`
+- All planning deliverables go here, not in `.pp-state/`
 
 ### `usability-tasks/` — Test Definitions
 
@@ -138,5 +138,5 @@ environments (dev → test → prod).
 | `scripts/` | **Always** — every project needs at least `deploy-schema.ps1` |
 | `docs/` | Project went through UX design / team planning (wireframes, plan) |
 | `usability-tasks/` | Project uses the Usability Engineer agent |
-| `.copilot/` | **Always** — agent workflow state |
+| `.pp-state/` | **Always** — agent workflow state |
 | `.github/` | Project uses GitHub Actions for CI/CD |

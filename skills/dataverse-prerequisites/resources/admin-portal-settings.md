@@ -1,6 +1,6 @@
 # Admin Portal Environment Settings — Dataverse MCP & M365 Copilot
 
-The tenant/environment settings an administrator must turn on **before** apps can use Microsoft 365 Copilot or a developer can reach the Dataverse MCP server from VS Code. These live across three portals:
+The tenant/environment settings an administrator must turn on **before** apps can use Microsoft 365 Copilot or a developer can reach the Dataverse MCP server from Claude Code. These live across three portals:
 
 | Portal | URL | Typical role needed |
 |---|---|---|
@@ -14,9 +14,9 @@ The tenant/environment settings an administrator must turn on **before** apps ca
 
 ---
 
-## A. Enable the Dataverse MCP server for VS Code (GitHub Copilot / Claude / CLI)
+## A. Enable the Dataverse MCP server for Claude Code (and other MCP clients)
 
-Lets GitHub Copilot in VS Code (and other non‑Microsoft MCP clients) query/write Dataverse via `https://<org>.crm.dynamics.com/api/mcp`. The **Microsoft Copilot Studio** client is allowed by default; every **other** client (including VS Code) must be explicitly enabled per environment.
+Lets Claude Code (and other non‑Microsoft MCP clients) query/write Dataverse via `https://<org>.crm.dynamics.com/api/mcp`. Claude Code connects through the local `@microsoft/dataverse` proxy, which signs in as the **Dataverse CLI** client. The **Microsoft Copilot Studio** client is allowed by default; every **other** client (including the Dataverse CLI proxy) must be explicitly enabled per environment.
 
 ### A.1 — Enable the client (Web API)
 
@@ -37,8 +37,8 @@ POST  {envUrl}/api/data/v9.2/allowedmcpclients
 
 | Connection method | Client (`name` / `uniquename`) | `applicationid` |
 |---|---|---|
-| Direct HTTP from VS Code (`"type":"http"`, `…/api/mcp`) — recommended | `Microsoft GitHub Copilot App` / `microsoftgithubcopilot` | `aebc6443-996d-45c2-90f0-388ff96faa56` |
-| Local proxy (`npx @microsoft/dataverse`) | `Dataverse MCP CLI tool` / `dataversemcpcli` | `0c412cc3-0dd6-449b-987f-05b053db9457` |
+| Local proxy (`npx @microsoft/dataverse`) — **used by Claude Code** | `Dataverse MCP CLI tool` / `dataversemcpcli` | `0c412cc3-0dd6-449b-987f-05b053db9457` |
+| Direct HTTP (`"type":"http"`, `…/api/mcp`) — GitHub Copilot only | `Microsoft GitHub Copilot App` / `microsoftgithubcopilot` | `aebc6443-996d-45c2-90f0-388ff96faa56` |
 
 Columns that matter: `name`, `uniquename` (a friendly slug — **not** the app ID), **`applicationid`** (the Entra app GUID), `isenabled`. In a real environment the rows are **pre-seeded and already enabled**, so you usually just verify `isenabled=true` on the matching row (`pac env fetch` reads the table).
 
@@ -54,16 +54,16 @@ A tenant admin (Global Admin or Privileged Role Admin) must consent to the clien
 https://login.microsoftonline.com/{TENANT_ID}/adminconsent?client_id={CLIENT_ID}
 ```
 
-Use `aebc6443-996d-45c2-90f0-388ff96faa56` (GitHub Copilot, direct HTTP) or `0c412cc3-0dd6-449b-987f-05b053db9457` (Dataverse CLI proxy). Find `{TENANT_ID}` with `az account show --query tenantId -o tsv`.
+Use `0c412cc3-0dd6-449b-987f-05b053db9457` (Dataverse CLI proxy — Claude Code) or `aebc6443-996d-45c2-90f0-388ff96faa56` (GitHub Copilot, direct HTTP). Find `{TENANT_ID}` with `az account show --query tenantId -o tsv`.
 
 ### A.4 — Other requirements
 
 - **Managed Environment** is required only if you govern MCP through [Advanced connector policies](https://learn.microsoft.com/power-platform/admin/advanced-connector-policies).
 - **Security roles apply.** The MCP server respects Dataverse security roles and row‑level security — each user needs at least one security role in the environment; they only see tables/rows their role permits. No MCP‑specific access control is needed.
-- **Cost.** From **December 15, 2025**, Dataverse MCP tools are metered when called by AI agents built **outside** Microsoft Copilot Studio (i.e. the VS Code path), **unless** the user has a qualifying Dynamics 365 Premium license or a Microsoft 365 Copilot User Subscription License (USL).
+- **Cost.** From **December 15, 2025**, Dataverse MCP tools are metered when called by AI agents built **outside** Microsoft Copilot Studio (e.g. Claude Code), **unless** the user has a qualifying Dynamics 365 Premium license or a Microsoft 365 Copilot User Subscription License (USL).
 - The allow‑list applies only to the `/api/mcp` agent entrypoint; MCP‑named custom APIs are ordinary Dataverse APIs and aren't restricted by this setting.
 
-The full client config (`.vscode/mcp.json` / `~/.copilot/mcp-config.json`), validation, and troubleshooting are in [`../dataverse-solution-web-api/resources/mcp-server-setup.md`](../dataverse-solution-web-api/resources/mcp-server-setup.md).
+The full client config (`claude mcp add` / `.mcp.json`), validation, and troubleshooting are in [`../dataverse-solution-web-api/resources/mcp-server-setup.md`](../dataverse-solution-web-api/resources/mcp-server-setup.md).
 
 ---
 
@@ -122,14 +122,13 @@ Much of the **environment-level** setup is automatable, but the settings live in
 
 Exact identifiers and required values, **verified by querying a live environment** (`pac env list-settings` + Web API, 2026-07-09). Use this to drive an automated provisioning script and to know which settings have no scriptable Dataverse surface.
 
-### Goal 1 — Dataverse MCP server reachable from VS Code
+### Goal 1 — Dataverse MCP server reachable from Claude Code
 
 | Requirement | Store | Identifier | Required value | Set via |
 |---|---|---|---|---|
 | MCP server master toggle | PPAC feature setting (governance) | *no org-table column, no `settingdefinition`* | On (default) | **PPAC only** — Features → Dataverse Model Context Protocol |
 | MCP preview endpoint (`/api/mcp_preview`) | PPAC feature setting | *(as above)* | Off unless needed | PPAC only |
-| Enable GitHub Copilot client | `allowedmcpclient` row | `applicationid` = `aebc6443-996d-45c2-90f0-388ff96faa56` (uniquename `microsoftgithubcopilot`) | `isenabled` = `true` | Web API PATCH |
-| Enable Dataverse CLI client (proxy) | `allowedmcpclient` row | `applicationid` = `0c412cc3-0dd6-449b-987f-05b053db9457` (uniquename `dataversemcpcli`) | `isenabled` = `true` | Web API PATCH |
+| Enable Dataverse CLI client (proxy — Claude Code) | `allowedmcpclient` row | `applicationid` = `0c412cc3-0dd6-449b-987f-05b053db9457` (uniquename `dataversemcpcli`) | `isenabled` = `true` | Web API PATCH |
 | Tenant admin consent | Microsoft Entra | client app ID | consented | Entra admin-consent URL (§A.3) |
 | Developer has a security role | Dataverse | `systemuserroles` | ≥ 1 role | PPAC / Web API |
 
@@ -173,7 +172,7 @@ The model-driven-app AI features are **settings-framework** values (`settingdefi
 MCP-in-VS-Code:
 
 - [ ] Master *Allow MCP clients* switch is On (default; PPAC governance — no API).
-- [ ] The right `allowedmcpclient` row has `isenabled=true` (GitHub Copilot for direct HTTP, Dataverse CLI for the proxy) — Web API PATCH.
+- [ ] The right `allowedmcpclient` row has `isenabled=true` (Dataverse CLI for the Claude Code proxy) — Web API PATCH.
 - [ ] Tenant admin consent granted once for that client ID.
 - [ ] Each developer has a Dataverse security role in the environment.
 

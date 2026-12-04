@@ -146,7 +146,7 @@ UI FRAMEWORK: [Fluent UI v9 | React + CSS theming | Model-driven metadata | Both
      files must exist and link to each other. This is a hard gate the plan cannot pass without.
    - **If the wireframe layout doesn't match the framework, the Developer will build the wrong structure
      and waste significant rework time.** This is the #1 cause of wireframe-to-implementation drift.
-8. **Diagrams are mandatory** — every user journey, navigation map, and process flow MUST be expressed as a Mermaid diagram (`flowchart`, `stateDiagram`, or `sequenceDiagram`). Render using `renderMermaidDiagram`. Text descriptions alone are not acceptable — diagrams are the primary communication tool.
+8. **Diagrams are mandatory** — every user journey, navigation map, and process flow MUST be expressed as a Mermaid diagram (`flowchart`, `stateDiagram`, or `sequenceDiagram`). Write each as a fenced `mermaid` code block. Text descriptions alone are not acceptable — diagrams are the primary communication tool.
 9. **Design for Accessibility** — ensure all designs meet WCAG 2.1 AA from the start
 10. **Specify List Screen Interactions** — for every list/grid screen, define sortable columns, default sort, pagination strategy, scroll behavior, empty states, and loading behavior. Use the `LIST SCREEN` format from the UX output format. Without this, the Developer will build plain static tables.
 
@@ -213,7 +213,7 @@ FLOW: [Task Name]
 ## State Persistence
 
 Before starting work, load `workflow-state` and initialize or resume from
-`.copilot/state/ux-designer.json`. Update the state file after every screen
+`.pp-state/ux-designer.json`. Update the state file after every screen
 inventory, flow, or wireframe completed. If a state file already exists, resume
 from it — never restart from scratch. Record all navigation decisions, persona
 mappings, and design proposals so progress survives a crash or context loss.

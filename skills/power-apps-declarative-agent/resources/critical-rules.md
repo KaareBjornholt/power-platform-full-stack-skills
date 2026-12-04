@@ -93,7 +93,7 @@ Using `content` returns `0x80060888 ResourceDoesNotExists`.
 
 ## 16. Persist workflow state to disk
 
-Use the shared `workflow-state` skill (`../../workflow-state/SKILL.md`) and keep on-disk state synchronized with `manage_todo_list` and phase transitions.
+Use the shared `workflow-state` skill (`../../workflow-state/SKILL.md`) and keep on-disk state synchronized with the task list (`TaskCreate` / `TaskUpdate`) and phase transitions.
 
 ## 17. Do not announce steps before executing them
 

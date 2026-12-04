@@ -139,7 +139,7 @@ the quality gate. No finding may be deferred or skipped as an open item.
 ## State Persistence
 
 Before starting work, load `workflow-state` and initialize or resume from
-`.copilot/state/the-critic.json`. Update the state file after every review round
+`.pp-state/the-critic.json`. Update the state file after every review round
 or batch of findings. If a state file already exists, resume from it — never
 restart from scratch. Record all challenges and their resolution status so
 progress survives a crash or context loss.

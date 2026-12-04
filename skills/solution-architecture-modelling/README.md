@@ -22,7 +22,7 @@ The method deliberately separates model validity, review readiness, implementati
 
 ## Build and register
 
-This folder is the **shipped skill** — the self-contained CLI (`bin/solution-architecture.mjs`), docs, examples, schema, and the prebuilt model explorer (`viewer-dist.zip`). Copilot loads it in place from `SKILL.md`; nothing needs building to use it.
+This folder is the **shipped skill** — the self-contained CLI (`bin/solution-architecture.mjs`), docs, examples, schema, and the prebuilt model explorer (`viewer-dist.zip`). Claude Code loads it in place from `SKILL.md`; nothing needs building to use it.
 
 The buildable/testable **source** (TypeScript engine + React viewer + tests) lives in the repo-root `solution-architecture-modelling/` project. To rebuild and re-ship the dist into this skill:
 

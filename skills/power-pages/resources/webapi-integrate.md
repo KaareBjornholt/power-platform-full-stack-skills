@@ -19,7 +19,7 @@ Integrate Power Pages Web API into a code site's frontend. This skill orchestrat
 
 - **One table at a time**: Process tables sequentially because the first table creates the shared `powerPagesApi.ts` client that subsequent tables reuse, and each agent invocation may modify shared files.
 - **Permissions require deployment**: The `.powerpages-site` folder must exist before table permissions and site settings can be configured. Integration code can be written without it, but permissions cannot.
-- **Use `manage_todo_list`**: Track all progress throughout all phases — create the todo list upfront with all phases before starting any work.
+- **Use the task list (`TaskCreate` / `TaskUpdate`)**: Track all progress throughout all phases — create the todo list upfront with all phases before starting any work.
 - **Never expose multi-step data integrity operations client-side**: On public-facing sites, any operation where the client reads a value, makes a business decision, and writes back (e.g., check available places → create booking → decrement capacity) is a race condition and abuse vector. These must be implemented as server-side operations using Server Logic (`/_api/serverlogics/`) or Dataverse Custom API plugins. During integration planning, identify which operations are safe for client-side CRUD and which require server-side enforcement. See `serverlogic-overview.md` for server-side patterns.
 
 > **Prerequisites:**
@@ -195,7 +195,7 @@ Show the user:
 
 ### 3.2 Confirm Tables
 
-Use `vscode/askQuestions` to confirm:
+Use `AskUserQuestion` to confirm:
 
 | Question | Options |
 |----------|---------|
@@ -319,7 +319,7 @@ Present a table summarizing the verification:
 
 The permissions agent requires the `.powerpages-site` folder. If it doesn't exist:
 
-Use `vscode/askQuestions`:
+Use `AskUserQuestion`:
 
 | Question | Options |
 |----------|---------|
@@ -331,7 +331,7 @@ Use `vscode/askQuestions`:
 
 ### 5.2 Choose Permissions Source
 
-Ask the user how they want to define the permissions using the `vscode/askQuestions` tool:
+Ask the user how they want to define the permissions using the `AskUserQuestion` tool:
 
 **Question**: "How would you like to define the Web API permissions for your site?"
 
@@ -360,7 +360,7 @@ If the user chooses to upload an existing diagram:
 
 4. Generate a Mermaid flowchart from the parsed data (if the user provided an image or text) for visual confirmation.
 
-5. Present the parsed permissions plan to the user for approval using `vscode/askQuestions`:
+5. Present the parsed permissions plan to the user for approval using `AskUserQuestion`:
 
    | Question | Options |
    |----------|---------|
@@ -439,7 +439,7 @@ Present a summary of everything that was done:
 
 ### 7.3 Ask to Deploy
 
-Use `vscode/askQuestions`:
+Use `AskUserQuestion`:
 
 | Question | Options |
 |----------|---------|
@@ -511,7 +511,7 @@ If critical or warning findings exist:
 
 ### Throughout All Phases
 
-- **Use `manage_todo_list`** to track progress at every phase
+- **Use the task list (`TaskCreate` / `TaskUpdate`)** to track progress at every phase
 - **Ask for user confirmation** at key decision points (see list below)
 - **Process tables sequentially** — never in parallel, because the shared API client and shared files create ordering dependencies
 - **Commit guidance is opt-in** — suggest milestone commits only when requested
@@ -529,7 +529,7 @@ If critical or warning findings exist:
 
 ### Progress Tracking
 
-Before starting Phase 1, create a task list with all phases using `manage_todo_list`:
+Before starting Phase 1, create a task list with all phases using `TaskCreate`:
 
 | Task subject | activeForm | Description |
 |-------------|------------|-------------|
@@ -541,7 +541,7 @@ Before starting Phase 1, create a task list with all phases using `manage_todo_l
 | Setup permissions | Configuring permissions and site settings | Choose permissions source (upload diagram or Web API Permissions Architect), create YAML files, provide optional commit guidance |
 | Review and deploy | Reviewing summary and deploying | Present summary, ask about deployment, provide post-deploy guidance |
 
-Mark each task `in_progress` when starting it and `completed` when done via `manage_todo_list`. This gives the user visibility into progress and keeps the workflow deterministic.
+Mark each task `in_progress` when starting it and `completed` when done via `TaskUpdate`. This gives the user visibility into progress and keeps the workflow deterministic.
 
 ---
 

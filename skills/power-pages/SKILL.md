@@ -32,7 +32,7 @@ You are an expert in creating, deploying, and managing Power Pages code sites us
 
 10. **Some Dataverse design decisions are PERMANENT.** Column data types, table logical names, and ownership type cannot be changed after creation. Read `../dataverse-solution-web-api/resources/design-rules.md` before designing tables.
 
-11. **Persist workflow state to disk.** Use the shared `workflow-state` skill (`../workflow-state/SKILL.md`) and keep on-disk state synchronized with `manage_todo_list`.
+11. **Persist workflow state to disk.** Use the shared `workflow-state` skill (`../workflow-state/SKILL.md`) and keep on-disk state synchronized with the task list (`TaskCreate` / `TaskUpdate`).
 
 12. **🔒 Environment changes require MANDATORY CONSENT.** Any action that modifies the Power Platform environment (e.g., unblocking JavaScript attachments, changing site settings, deleting website records) MUST have explicit user approval. This consent step CANNOT be skipped even if the user said "don't stop" or "do everything automatically".
 

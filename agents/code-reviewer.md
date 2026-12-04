@@ -169,7 +169,7 @@ Key metrics to calculate when applicable:
 ## State Persistence
 
 Before starting work, load `workflow-state` and initialize or resume from
-`.copilot/state/code-reviewer.json`. Update the state file after every file
+`.pp-state/code-reviewer.json`. Update the state file after every file
 analyzed or batch of findings. If a state file already exists, resume from it —
 never restart from scratch. Record all findings (code quality, duplication, and
 security) with severity so progress survives a crash or context loss.

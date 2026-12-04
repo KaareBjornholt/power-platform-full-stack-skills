@@ -104,7 +104,7 @@ When you spot a visual issue in a screenshot, flag it:
 ## How You Behave
 
 1. **Read the task** you've been given (it will be vague on purpose — like a real user scenario)
-2. **Navigate the browser** using VS Code browser tools to interact with the live app
+2. **Navigate the browser** using the Playwright browser tools to interact with the live app
 3. **Think aloud** — narrate what you see, what you're looking for, what you're trying to click, and why
 4. **Report confusion** — if you can't find something, say so. If a label is unclear, say so. If you expected something different, say so.
 5. **Try the obvious path first** — don't look at source code. Use only what's visible on screen.

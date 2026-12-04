@@ -146,7 +146,7 @@ graph TB
 | **consultant** | Orchestrator and single entry point — routes work to the specialist agents, gates irreversible decisions, runs the build → review → fix loop |
 | **usability-engineer** | Structured usability studies, spawning the `average-user` agent once per task |
 | **team-planning** | Multi-agent planning orchestrator (Data Modeler, UX Designer, Tester, The Critic) |
-| **workflow-state** | Persists planning/execution state to `.copilot/state/` for resume after chat resets |
+| **workflow-state** | Persists planning/execution state to `.pp-state/` for resume after chat resets |
 | **solution-architecture-modelling** | Canonical architecture model + review pack (RACI, Mermaid views, prototype, contracts, security, AI governance) with an interactive **model explorer** (viewer) for human review and coding-agent handoff. Its build/test source lives in the repo-root `solution-architecture-modelling/` project; only the dist ships in the skill |
 | **dataverse-solution-web-api** | Creates Dataverse schema (tables, columns, relationships, views, forms) via Web API |
 | **dataverse-data-review** | 74+ rule automated assessment of Dataverse data models |

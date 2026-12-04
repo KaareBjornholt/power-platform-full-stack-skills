@@ -17,7 +17,7 @@ Guide the user through creating a complete, production-quality Power Pages code 
 ## Core Principles
 
 - **Use best judgement for design details**: Once the user picks an aesthetic direction and mood, make confident decisions about specific fonts, colors, page layouts, and component behavior. Do not ask the user to specify every detail — use the design reference and your own taste to make creative, distinctive choices.
-- **Use `manage_todo_list`**: Track all progress throughout all phases — create the todo list upfront with all phases before starting any work.
+- **Use the task list (`TaskCreate` / `TaskUpdate`)**: Track all progress throughout all phases — create the todo list upfront with all phases before starting any work.
 - **Scaffold early, design with intention**: Get the dev server running immediately after discovery so the user has something to look at. Then plan the design and features while the scaffold is live — apply the chosen aesthetic during implementation.
 - **Live preview feedback loop**: The dev server MUST be running before any customization begins. Use the `browser-automation` skill to verify significant UI changes and capture structured visual evidence.
 - **Use real images**: Source high-quality photos from Unsplash wherever pages need visual content — hero sections, feature cards, about pages, backgrounds, etc. Use `https://images.unsplash.com/photo-{id}?w={width}&h={height}&fit=crop` URLs with specific photo IDs found via `WebSearch`. Never leave image placeholders or broken `<img>` tags pointing to nonexistent files.
@@ -39,7 +39,7 @@ Guide the user through creating a complete, production-quality Power Pages code 
 2. If site purpose is clear from arguments:
    - Summarize understanding
    - Identify site type (portal, dashboard, landing page, blog, etc.)
-3. If site purpose is unclear, use `vscode/askQuestions`:
+3. If site purpose is unclear, use `AskUserQuestion`:
 
    | Question | Header | Options |
    | -------- | ------ | ------- |
@@ -177,7 +177,7 @@ Immediately after the dev server starts, verify the scaffold is working:
 
 **Actions**:
 
-1. Use `vscode/askQuestions` to collect feature and design requirements:
+1. Use `AskUserQuestion` to collect feature and design requirements:
 
    | Question | Header | Options |
    | -------- | ------ | ------- |
@@ -249,7 +249,7 @@ Immediately after the dev server starts, verify the scaffold is working:
 
    > **CRITICAL:** The plan is written for the user — do NOT reference internal phase numbers, tool names, or implementation details. Describe what will be built and what it will look like. The scaffold is already running — this plan covers what will be built on top of it.
 
-3. Use `vscode/askQuestions` to get approval:
+3. Use `AskUserQuestion` to get approval:
 
    | Question                   | Header | Options                                                             |
    |----------------------------|--------|---------------------------------------------------------------------|
@@ -280,7 +280,7 @@ Immediately after the dev server starts, verify the scaffold is working:
 
 ### 5.1 Create Todos for All Work
 
-**Before writing any code**, use `manage_todo_list` to create a todo for every piece of work. This gives the user full visibility into what will be built:
+**Before writing any code**, use `TaskCreate` to create a task for every piece of work. This gives the user full visibility into what will be built:
 
 - **One todo per page** — e.g., "Create Contact page (`/contact`)", "Create Dashboard page (`/dashboard`)"
 - **One todo per shared component** — e.g., "Create ContactForm component", "Create DataTable component"
@@ -383,7 +383,7 @@ The user is previewing in their own browser via the dev server URL shared in Pha
    ```
 
 3. Share the dev server URL with the user and list all available routes
-4. Ask the user to review using `vscode/askQuestions`:
+4. Ask the user to review using `AskUserQuestion`:
    > "The site is ready for review at `<dev server URL>`. Please check it out in your browser. Would you like any changes?"
 5. If the user requests changes, apply them and re-run `/browser-automation` verification
 
@@ -399,7 +399,7 @@ The user is previewing in their own browser via the dev server URL shared in Pha
 
 **Actions**:
 
-1. Use `vscode/askQuestions` with options: **Deploy now (Recommended)**, **Skip for now**:
+1. Use `AskUserQuestion` with options: **Deploy now (Recommended)**, **Skip for now**:
    > "Would you like to deploy your site to Power Pages now?"
 2. If the user chooses to deploy, invoke the `/power-pages:deploy-site` skill.
 3. Mark all todos complete
@@ -422,7 +422,7 @@ The user is previewing in their own browser via the dev server URL shared in Pha
 
 ### Throughout All Phases
 
-- **Use `manage_todo_list`** to track progress at every phase
+- **Use the task list (`TaskCreate` / `TaskUpdate`)** to track progress at every phase
 - **Ask for user confirmation** at key decision points (see list below)
 - **Use best judgement** for design details — make confident, creative choices based on the user's aesthetic + mood selection without asking for every specific font, color, or layout decision
 - **Apply design from the start** — never build neutral then restyle
@@ -439,7 +439,7 @@ The user is previewing in their own browser via the dev server URL shared in Pha
 
 ### Progress Tracking
 
-Before starting Phase 1, create a task list with all phases using `manage_todo_list`:
+Before starting Phase 1, create a task list with all phases using `TaskCreate`:
 
 | Task subject | activeForm | Description |
 | ------------- | ------------ | ------------- |
@@ -451,12 +451,12 @@ Before starting Phase 1, create a task list with all phases using `manage_todo_l
 | Review with user | Reviewing site | Navigate all pages, share URL, get user feedback, apply changes |
 | Deploy and wrap up | Deploying site | Ask about deployment, present summary, suggest next steps |
 
-Mark each task `in_progress` when starting it and `completed` when done via `manage_todo_list`. This gives the user visibility into progress and keeps the workflow deterministic.
+Mark each task `in_progress` when starting it and `completed` when done via `TaskUpdate`. This gives the user visibility into progress and keeps the workflow deterministic.
 
 Also persist the same task/phase state to disk using `../workflow-state/SKILL.md` so work can resume after chat/context loss:
 
-- Initialize `<PROJECT_ROOT>/.copilot/state/power-pages-workflow-state.json` before Phase 1.
-- Update the state file on every `manage_todo_list` change and phase transition.
+- Initialize `<PROJECT_ROOT>/.pp-state/power-pages-workflow-state.json` before Phase 1.
+- Update the state file on every task-list change and phase transition.
 - On resume, read the state file first, restore todos, and continue from the recorded phase.
 
 ### Quality Standards
@@ -507,7 +507,7 @@ Every site must meet these standards before completion:
 ### Phase 4: Plan Approval (Example)
 
 - Plan presented inline with design & pages + review & deployment sections
-- User approved via vscode/askQuestions
+- User approved via AskUserQuestion
 
 ### Phase 5: Implementation (Example)
 

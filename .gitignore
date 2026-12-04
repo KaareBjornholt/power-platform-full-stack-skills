@@ -1,7 +1,7 @@
 .playwright-mcp/*.log
 
 # Agent session state (per-machine, not shared)
-.copilot/
+.pp-state/
 
 # Editor workspace tasks (personal automation, not part of the skills)
 .vscode/
