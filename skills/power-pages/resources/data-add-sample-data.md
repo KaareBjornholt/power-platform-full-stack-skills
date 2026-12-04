@@ -15,7 +15,7 @@ Populate Dataverse tables with sample records via OData API so users can test an
 ## Core Principles
 
 - **Respect insertion order**: Always insert parent/referenced tables before child/referencing tables so lookup IDs are available when needed.
-- **Use `manage_todo_list`**: Track all progress throughout all phases -- create the todo list upfront with all phases before starting any work.
+- **Use the task list (`TaskCreate` / `TaskUpdate`)**: Track all progress throughout all phases -- create the todo list upfront with all phases before starting any work.
 - **Fail gracefully**: On insertion failure, log the error and continue with remaining records -- never attempt automated rollback.
 
 **Initial request:** $ARGUMENTS
@@ -82,11 +82,11 @@ Show the user the list of discovered tables with their columns so they can choos
 
 ### 3.1 Select Tables
 
-Use `vscode/askQuestions` to ask which tables they want to populate (use `multiSelect: true`). List all discovered tables as options.
+Use `AskUserQuestion` to ask which tables they want to populate (use `multiSelect: true`). List all discovered tables as options.
 
 ### 3.2 Select Record Count
 
-Use `vscode/askQuestions` to ask how many sample records per table:
+Use `AskUserQuestion` to ask how many sample records per table:
 
 | Option | Description |
 |--------|-------------|
@@ -277,7 +277,7 @@ After the summary, suggest:
 
 ### Throughout All Phases
 
-- **Use `manage_todo_list`** to track progress at every phase
+- **Use the task list (`TaskCreate` / `TaskUpdate`)** to track progress at every phase
 - **Ask for user confirmation** at key decision points (see list below)
 - **Respect insertion order** -- always insert parent tables before child tables
 - **Fail gracefully** -- log errors and continue, never rollback automatically
@@ -291,7 +291,7 @@ After the summary, suggest:
 
 ### Progress Tracking
 
-Before starting Phase 1, create a task list with all phases using `manage_todo_list`:
+Before starting Phase 1, create a task list with all phases using `TaskCreate`:
 
 | Task subject | activeForm | Description |
 |-------------|------------|-------------|
@@ -302,7 +302,7 @@ Before starting Phase 1, create a task list with all phases using `manage_todo_l
 | Insert sample data | Inserting records | Execute OData POST calls with relationship handling and token refresh |
 | Verify and summarize | Verifying results | Confirm record counts, present summary, suggest next steps |
 
-Mark each task `in_progress` when starting it and `completed` when done via `manage_todo_list`. This gives the user visibility into progress and keeps the workflow deterministic.
+Mark each task `in_progress` when starting it and `completed` when done via `TaskUpdate`. This gives the user visibility into progress and keeps the workflow deterministic.
 
 ---
 

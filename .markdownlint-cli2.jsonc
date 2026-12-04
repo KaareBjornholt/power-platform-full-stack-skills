@@ -1,4 +1,14 @@
 {
   "globs": ["**/*.md"],
-  "ignores": ["**/node_modules/**"]
+  "ignores": [
+    "**/node_modules/**",
+    "**/results/**",
+    "**/reports/**",
+    "**/transcripts/**",
+    "**/snapshots/**",
+    "**/.realrun-runs/**",
+    "**/_fixtures/**",
+    "**/fixtures/**",
+    "solution-architecture-modelling/**"
+  ]
 }

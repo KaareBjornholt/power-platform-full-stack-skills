@@ -8,7 +8,7 @@ The Lead uses this template to merge all planning outputs into one implementatio
 
 ### 1. Executive Summary
 
-**Product Type:** [Power Apps Code App | Power Pages code site | Hybrid]
+**Product Type:** [Power Apps Code App | Power Pages code site | Model-Driven App | Hybrid (multi-layer)]
 
 **Primary Data Backend:** [Dataverse | Azure SQL | Hybrid]
 
@@ -19,6 +19,18 @@ The Lead uses this template to merge all planning outputs into one implementatio
 - [Metric 1]
 - [Metric 2]
 - [Metric 3]
+
+**Experience Layers** (one data core, one or more surfaces — mark all that apply):
+
+| Layer | Included? | Actor served | Owning skill |
+| --- | --- | --- | --- |
+| Model-driven app | [Y/N] | [internal staff] | `dataverse-solution-web-api` (`ui-forms.md`, `ui-views-queries.md`, `ui-app-modules.md`) |
+| Power Apps Code App | [Y/N] | [internal] | `power-apps-code-apps` |
+| Generative pages (in MDA) | [Y/N] | [internal] | `power-apps-genpage` |
+| PCF component | [Y/N] | [internal] | `power-apps-pcf` |
+| Declarative agent + widgets | [Y/N] | [M365 Copilot users] | `power-apps-declarative-agent` |
+| Power Pages portal | [Y/N] | [external/anonymous] | `power-pages` |
+| Custom API plugins | [Y/N] | [cross-channel] | `dataverse-solution-web-api` (`logic-custom-api-plugins.md`) |
 
 ### 2. Immutable Decisions (Must Be Confirmed)
 
@@ -94,6 +106,26 @@ The Lead uses this template to merge all planning outputs into one implementatio
 
 ### 6. Data Model & Contracts
 
+#### 6.0 Entity-Relationship Diagram (required — inline)
+
+> Inline the ERD here as a fenced ` ```mermaid ` `erDiagram` block. Do **not** link to an
+> externally rendered image or write "see the ERD in the planning artifacts" — the reader of
+> this document must see the diagram source. Replace the example below with the real entities.
+
+```mermaid
+erDiagram
+    PROJECT ||--o{ TASK : "has"
+    PROJECT {
+        string name
+        string status
+    }
+    TASK {
+        string title
+        string status
+        datetime dueDate
+    }
+```
+
 #### 6.1 Dataverse Scope
 
 For each table include:
@@ -102,6 +134,9 @@ For each table include:
 - Ownership type
 - Primary name field
 - Required columns and immutable types
+- **File/Image columns** — store documents in `File` columns and pictures in `Image`
+  columns (never base64 in a text/`Memo` column); note the max size and which surface
+  uploads and which downloads them
 - Relationship definitions and cascade behavior
 
 #### 6.2 Azure SQL Scope
@@ -118,6 +153,20 @@ For each table/view/procedure include:
 | Domain Object | Dataverse Table | Azure SQL Object | Ownership |
 | --- | --- | --- | --- |
 | [object] | [table] | [schema.object] | [team] |
+
+#### 6.4 File & Image Handling
+
+List every uploaded/downloaded file so it is designed in — not bolted on. Documents
+belong in `File` columns and pictures in `Image` columns; never base64 into a text
+column. Name the surface and mechanism that moves the bytes each way.
+
+| Column (type) | Table | Uploaded by (surface · mechanism) | Downloaded by (surface · mechanism) | Max size |
+| --- | --- | --- | --- | --- |
+| [`col` (File)] | [table] | [Power Pages · `/_api/.../col` with `x-ms-file-name`] | [Code App · block API `InitializeFileBlocksDownload`] | [KB] |
+| [`col` (Image)] | [table] | [Model-driven form / `/_api` image endpoint] | [read via image URL / `$value`] | [KB] |
+
+> If the app has no file/image columns, state "None" so a reviewer knows it was
+> considered rather than forgotten.
 
 ### 7. Navigation Architecture
 
@@ -162,6 +211,9 @@ For each table/view/procedure include:
 - Every critical journey can be completed by clicking links in mockups
 - No dead-end screen without a return path
 - Role-restricted screens are clearly identified
+- For any authenticated experience, a **sign-in / register** wireframe and a **"my records"**
+  wireframe (e.g. *My Applications* with per-record status + withdraw/cancel action) exist and
+  show the authenticated-only state — anonymous visitors are prompted to sign in before acting
 
 ### 9. Mermaid Flowcharts
 
@@ -217,6 +269,25 @@ flowchart LR
 | --- | --- | --- |
 | [PII] | [masking/CLS] | [UI/API/DB] |
 | [Financial] | [role restriction] | [UI/API/DB] |
+
+#### 10.3 Authentication & Privileged Operations
+
+> Every external/portal operation must declare whether it requires sign-in and whether it is a
+> **privileged mutation**. Privileged mutations (submit-on-behalf, status transition, withdraw,
+> approve, acting on another user's data) must NOT be exposed as client CRUD or via
+> anonymous/Global table permissions — route them through a server-side gate (Custom API /
+> Server Logic) that authenticates, enforces ownership, and validates the transition.
+
+| Operation | Requires sign-in? | Privileged? | Enforcement (client CRUD / server gate) | Table-permission scope |
+| --- | --- | --- | --- | --- |
+| [Browse public catalog] | No | No | Client read (Web API) | Global read-only |
+| [Submit application] | Yes | Yes | Server gate (Custom API / Server Logic) | Contact-scoped create via gate |
+| [Withdraw own application] | Yes | Yes | Server gate — verifies ownership + valid transition | Contact-scoped |
+| [View "my" applications] | Yes | No | Client read, owner-scoped | Contact-scoped read |
+
+- No table is anonymous- or Global-writable for sensitive data.
+- Ownership is enforced **server-side** (compare record owner to the current signed-in contact),
+  not by hiding UI controls.
 
 ### 11. Service Layer and Integration Strategy
 
@@ -289,9 +360,14 @@ flowchart LR
 | Planning and challenge | `team-planning` | `dataverse-data-review` |
 | ALM strategy | `powerplatform-alm` | `dataverse-prerequisites` |
 | Dataverse schema work | `dataverse-solution-web-api` | `dataverse-prerequisites` |
+| Model-driven app (forms, views, sitemap) | `dataverse-solution-web-api` (`ui-forms.md`, `ui-views-queries.md`, `ui-app-modules.md`) | `dataverse-prerequisites` |
 | Server-side logic (Custom API plugins) | `dataverse-solution-web-api` (`logic-custom-api-plugins.md`) | `dataverse-prerequisites` |
-| Code App implementation | `power-apps-code-apps` | `ioc-development-pattern`, `vite-react` |
-| Power Pages implementation | `power-pages` | `ioc-development-pattern`, `vite-react` |
+| Code App implementation | `power-apps-code-apps` | `ioc-development-pattern`, `ui-vite-react` |
+| Business-app UI (Fluent UI v9) | `ui-fluentui-react` | `power-apps-code-apps` |
+| Generative pages (in an MDA) | `power-apps-genpage` | `dataverse-solution-web-api` |
+| PCF components (grid/field) | `power-apps-pcf` | `dataverse-prerequisites` |
+| Declarative agent + in-Copilot widgets | `power-apps-declarative-agent` | `dataverse-solution-web-api` |
+| Power Pages implementation | `power-pages` | `ioc-development-pattern`, `ui-vite-react` |
 | UX verification | `browser-automation` | - |
 
 ### 13. Build, Deploy, and Validation
@@ -303,6 +379,17 @@ flowchart LR
 | Build | `npm run build` | `npm run build` |
 | Deploy | `pac code push` | site deploy workflow |
 | Post-deploy smoke | Browser automation checklist | Browser automation checklist |
+
+For **Hybrid (multi-layer) solutions**, also build and deploy each additional experience layer:
+
+| Layer | Build | Deploy |
+| --- | --- | --- |
+| Model-driven app + schema | Metadata via Web API | Solution import / publish |
+| Generative pages | Single-file `.tsx` | `pac model genpage upload` |
+| PCF component | `npm run build` (pcf-scripts) | `pac pcf push` |
+| Custom API plugin | `msbuild` (net462, strong-named) | Register assembly + Custom API (see `logic-custom-api-plugins.md`) |
+| Declarative agent + widgets | Widget HTML; prompt in PA Studio | Save & Publish + Teams Admin Center upload (see `power-apps-declarative-agent`) |
+| Solution package | Export | `pac solution import` |
 
 #### 13.2 Smoke Test Checklist
 

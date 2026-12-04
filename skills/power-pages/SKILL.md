@@ -1,6 +1,6 @@
 ---
 name: power-pages
-description: Expert guidance for creating, deploying, and managing Power Pages code sites. Uses React with Vite for the frontend, with Dataverse integration, Web API access, authentication, server logic, and deployment. For website design and theming, use the `ui-website` skill. Triggers on "power pages", "code site", "create a portal", "deploy site", "activate site", "power pages web api", "table permissions", "web roles", "site settings", "power pages auth", "power pages seo", "power pages datamodel", "power pages sample data", "local dev power pages", "connect localhost to dataverse", "server logic", "server-side code", "backend logic", "elevated privileges", "bypass cache", "power pages transactional", "call external API from server", "client api", "$pages", "form controls", "client script", "copilot agent api", "pages agent", "SendActivity", "onPagesClientApiReady".
+description: Expert guidance for creating, deploying, and managing Power Pages code sites. Uses React with Vite for the frontend, with Dataverse integration, Web API access, authentication, server logic, and deployment. For website design and theming, use the `ui-website` skill. Triggers on "power pages", "code site", "create a portal", "deploy site", "activate site", "power pages web api", "table permissions", "web roles", "site settings", "power pages auth", "power pages seo", "power pages datamodel", "power pages sample data", "local dev power pages", "connect localhost to dataverse", "server logic", "server-side code", "backend logic", "elevated privileges", "bypass cache", "power pages transactional", "call external API from server", "audit permissions", "check permissions", "validate permissions", "permission audit", "403 error", "client api", "$pages", "form controls", "client script", "copilot agent api", "pages agent", "SendActivity", "onPagesClientApiReady".
 user-invocable: true
 ---
 
@@ -32,7 +32,7 @@ You are an expert in creating, deploying, and managing Power Pages code sites us
 
 10. **Some Dataverse design decisions are PERMANENT.** Column data types, table logical names, and ownership type cannot be changed after creation. Read `../dataverse-solution-web-api/resources/design-rules.md` before designing tables.
 
-11. **Persist workflow state to disk.** Use the shared `workflow-state` skill (`../workflow-state/SKILL.md`) and keep on-disk state synchronized with `manage_todo_list`.
+11. **Persist workflow state to disk.** Use the shared `workflow-state` skill (`../workflow-state/SKILL.md`) and keep on-disk state synchronized with the task list (`TaskCreate` / `TaskUpdate`).
 
 12. **🔒 Environment changes require MANDATORY CONSENT.** Any action that modifies the Power Platform environment (e.g., unblocking JavaScript attachments, changing site settings, deleting website records) MUST have explicit user approval. This consent step CANNOT be skipped even if the user said "don't stop" or "do everything automatically".
 
@@ -67,9 +67,24 @@ You are an expert in creating, deploying, and managing Power Pages code sites us
 
 21. **DO NOT use `window.shell` APIs.** The Power Pages `window.shell` object (including `shell.getTokenDeferred()`, `shell.ajaxSafePost()`, and `shell.getTokenDeferred().done()`) is **deprecated** and will be removed. The correct pattern for anti-forgery tokens is fetching from `/_layout/tokenhtml`. For login forms, use the same `/_layout/tokenhtml` endpoint. Never reference `window.shell` in generated code. The old Microsoft docs jQuery example showing `shell.getTokenDeferred()` in a `safeAjax` wrapper is outdated — do not use it as a reference.
 
+22. **Deliver real portal artifacts — never just a README.** A Power Pages deliverable is the actual site, not a description of one. Write, in the workspace: the site pages / web templates, the **web-role and table-permission definitions** (authenticated / owner-scoped — never anonymous Global; see Rule 3), the Web API client and service code, and any **server-side logic** the flows need (see Rule 19). Do **not** ship the portal as a lone `README.md` that explains what you *would* build, and do **not** defer the pages, permissions, or server logic to a "Next Steps" list because the response is getting long — keep going across turns until the site is actually built.
+
+23. **Privileged mutations run behind a server-side gate — never as client CRUD.** Submitting a record on a user's behalf, changing a record's status (submit → withdraw → approve/reject/publish), acting on another user's data, or any write the caller must not perform directly is a **privileged operation** — even when it touches a single record. Do **NOT** implement these as client-side Web API Create/Update/Delete, and do **NOT** grant them via **anonymous** or **Global**-scope table permissions on the sensitive table (applications, orders, payments, etc.). Doing so is a security vulnerability: the Web API is directly reachable, so an attacker bypasses your UI and forges or tampers with records. Instead route every privileged mutation through **Power Pages Server Logic** (`/_api/serverlogics/`) or a **Dataverse Custom API plugin**, and inside that server-side handler:
+    - **Authenticate** — reject callers with no signed-in identity (`Server.User.contactid` is null ⇒ "You must be signed in"). Operations that create or change a user's own records (submit, withdraw, view "my" records, upload a file) are authenticated-only — never anonymous.
+    - **Authorize by ownership** — a user may only act on their **own** records. Compare the target record's owning contact to the current `Server.User.contactid` and reject if they differ (`FORBIDDEN`). Hiding the button in the UI is not authorization.
+    - **Validate the transition server-side** — enforce the allowed status transitions on the server (the client must not be able to force Rejected → Approved).
+
+    Table permissions then follow least-privilege: **owned data is Contact/Account-scoped** (via `adx_contactrelationship`), **public catalog data is Global read-only**, and there is **no anonymous-writable table**. See `resources/serverlogic-overview.md`, `resources/auth-authentication-reference.md`, and `../dataverse-solution-web-api/resources/logic-custom-api-plugins.md`.
+
+24. **An SPA / code site is a DISTINCT site type — never pre-activate a standard template for it.** `pac pages upload-code-site` **creates** the code site itself (it lands in **Inactive sites**, `dataModel: Enhanced`); you then **activate/Reactivate** it (in the maker portal, or by reusing its platform-created `websiteRecordId`). Do **NOT** first activate a `DefaultPortalTemplate` (that makes a **Standard** portal that renders its own Liquid home page at `/`) and then upload the SPA onto it — the bundle lands as web files but the template's home page keeps serving, so the site shows the starter portal instead of your app. If you find yourself with a Standard site you meant to make a code site, delete it and re-run `upload-code-site` for a fresh code site. See [Learn: create code sites](https://learn.microsoft.com/power-pages/configure/create-code-sites).
+
+25. **Provisioning completes in TWO stages — poll `packageInstallStatus`, not just `status`.** The management `status` reaches `StateConfigured` / `operationStatus: OperationComplete` **minutes before** the Dataverse content installs. The website record (`powerpagesite` / `mspp_website`), its site languages, and its components **do not exist** until `packageInstallStatus` flips `Installing → Installed` (can take 10–20 min). "0 website rows right after activation" is normal finalizing, **not** a zombie — confirm by polling `packageInstallStatus`. `activate-site.js`'s language-count check fails open (`siteLanguageCount: null`), so poll separately.
+
+26. **Site visibility (private ↔ public) is UI-ONLY — there is no management-API route.** A newly activated site is `siteVisibility: private` (Azure sign-in gate at `/`), so anonymous `/_api` and public browsing don't work until it's switched to **Public** in the Power Pages admin center. Every API attempt (`PATCH`/`POST .../websites/<id>` with `siteVisibility`) returns `404 RouteNotFound`. Surface this as a required manual step; never claim the public flow works while the site is private.
+
 ## Skill Workflows
 
-This skill covers 11 workflows. Read the appropriate resource for the user's request:
+This skill covers 12 workflows. Read the appropriate resource for the user's request:
 
 ### Site Lifecycle
 
@@ -100,6 +115,7 @@ This skill covers 11 workflows. Read the appropriate resource for the user's req
 | Workflow | Trigger | Resource |
 |---|---|---|
 | Integrate Web API | "integrate web api", "connect to dataverse", "add CRUD" | `resources/webapi-integrate.md` |
+| Audit permissions | "audit permissions", "check permissions", "validate permissions", "permission audit", "403 error", "review table permissions" | `resources/audit-permissions.md` |
 
 ### Server-Side Logic
 
@@ -131,6 +147,7 @@ These documents define autonomous agent behaviors for complex multi-step operati
 | Auth security hardening | Method selection, hardening checklist, OIDC/SAML config | `resources/auth-security-hardening.md` |
 | Authorization reference | Role-based access, React components | `resources/auth-authorization-reference.md` |
 | Server logic reference | Server-side JS, Dataverse ops, HttpClient, debugging, deployment | `resources/serverlogic-overview.md` |
+| Audit permissions | Permission audit checklist (A–K), cross-table validation, schema checks | `resources/audit-permissions.md` |
 | Azure AD app setup | App registration for local dev auth | `resources/auth-azure-ad-app-setup.md` |
 | Workflow state persistence (shared) | Shared persistence/resume rules across all skills | `../workflow-state/SKILL.md` |
 
@@ -156,13 +173,13 @@ These documents define autonomous agent behaviors for complex multi-step operati
 
 All scripts are in the `scripts/` directory. Scripts use CommonJS (`require`/`module.exports`) — see Rule 17.
 
-> **Note:** Site activation and status checking are now done via inline PowerShell using the Power Platform REST API (see `resources/site-activate.md`). The activation scripts below are retained for reference but the resource files use inline PowerShell instead.
+> **Note:** Site activation and status checks run through the vetted Node scripts below (the preferred path — see `resources/site-activate.md`). `resources/site-activate.md` also documents an inline-PowerShell fallback for environments without Node.
 
 | Script | Purpose |
 |---|---|
 | `scripts/package.json` | Module type declaration (`{"type": "commonjs"}`) |
 | `scripts/validation-helpers.js` | Shared validation boilerplate and Dataverse API helpers |
-| `scripts/check-activation-status.js` | Checks if site is already provisioned (legacy — prefer inline PowerShell) |
+| `scripts/check-activation-status.js` | Checks whether a site is already activated/provisioned |
 | `scripts/activate-site.js` | Activates site via Power Platform API (legacy — prefer inline PowerShell) |
 | `scripts/generate-subdomain.js` | Random subdomain suggestion generator |
 | `scripts/validate-site.js` | Validates generated site structure |
@@ -188,4 +205,5 @@ The React template is in `assets/react/`. It contains `__PLACEHOLDER__` tokens t
 8. **Create web roles** → `resources/auth-create-webroles.md`
 9. **Set up auth** → `resources/auth-setup.md`
 10. **Add SEO** → `resources/site-add-seo.md`
-10. **Activate** → `resources/site-activate.md`
+11. **Audit permissions** → `resources/audit-permissions.md` (mandatory before go-live — queries Dataverse to verify permissions are correct)
+12. **Activate** → `resources/site-activate.md`

@@ -11,6 +11,7 @@
 - [Phase 5: Verify Integrations](#phase-5-verify-integrations)
 - [Phase 6: Setup Permissions](#phase-6-setup-permissions)
 - [Phase 7: Review & Deploy](#phase-7-review--deploy)
+- [Phase 8: Audit Permissions](#phase-8-audit-permissions)
 - [Important Notes](#important-notes)
 Integrate Power Pages Web API into a code site's frontend. This skill orchestrates the full lifecycle: analyzing where integrations are needed, implementing API client code for each table, configuring permissions and site settings, and deploying the site.
 
@@ -18,7 +19,7 @@ Integrate Power Pages Web API into a code site's frontend. This skill orchestrat
 
 - **One table at a time**: Process tables sequentially because the first table creates the shared `powerPagesApi.ts` client that subsequent tables reuse, and each agent invocation may modify shared files.
 - **Permissions require deployment**: The `.powerpages-site` folder must exist before table permissions and site settings can be configured. Integration code can be written without it, but permissions cannot.
-- **Use `manage_todo_list`**: Track all progress throughout all phases — create the todo list upfront with all phases before starting any work.
+- **Use the task list (`TaskCreate` / `TaskUpdate`)**: Track all progress throughout all phases — create the todo list upfront with all phases before starting any work.
 - **Never expose multi-step data integrity operations client-side**: On public-facing sites, any operation where the client reads a value, makes a business decision, and writes back (e.g., check available places → create booking → decrement capacity) is a race condition and abuse vector. These must be implemented as server-side operations using Server Logic (`/_api/serverlogics/`) or Dataverse Custom API plugins. During integration planning, identify which operations are safe for client-side CRUD and which require server-side enforcement. See `serverlogic-overview.md` for server-side patterns.
 
 > **Prerequisites:**
@@ -40,6 +41,7 @@ Integrate Power Pages Web API into a code site's frontend. This skill orchestrat
 5. **Verify Integrations** — Validate all expected files exist and the project builds successfully
 6. **Setup Permissions** — Choose permissions source (upload diagram or let the Web API Permissions Architect analyze), then configure table permissions and site settings
 7. **Review & Deploy** — Ask the user to deploy the site and invoke `/power-pages:deploy-site` if confirmed
+8. **Audit Permissions** — Query Dataverse and verify the live permissions match the site's actual API usage before considering the work done
 
 ---
 
@@ -101,7 +103,7 @@ Look for the `.powerpages-site` folder:
 
 **Actions**:
 
-Use `runSubagent` to perform an exploration pass over the site code and data model. The exploration should answer these questions:
+Use the `Agent` tool (`subagent_type: "Explore"`) to perform an exploration pass over the site code and data model. The exploration should answer these questions:
 
 ### 2.1 Discover Tables
 
@@ -134,12 +136,42 @@ This avoids duplicating work that was already done.
 
 From the Explore agent's findings, compile a list of tables needing integration:
 
-| Table | Logical Name | Entity Set | Operations | Files Referencing | Existing Service |
-|-------|-------------|-----------|------------|-------------------|-----------------|
-| Products | `cr4fc_product` | `cr4fc_products` | CRUD | `ProductList.tsx`, `ProductCard.tsx` | None |
-| Categories | `cr4fc_category` | `cr4fc_categories` | Read | `CategoryFilter.tsx` | None |
+| Table | Logical Name | Entity Set | Operations | Boundary | Files Referencing | Existing Service |
+|-------|-------------|-----------|------------|----------|-------------------|-----------------|
+| Products | `cr4fc_product` | `cr4fc_products` | Read, Create | Client | `ProductList.tsx`, `ProductCard.tsx` | None |
+| Products | `cr4fc_product` | `cr4fc_products` | Purchase (validate stock + create order + decrement inventory) | Server Logic / Custom API | `CheckoutForm.tsx` | None |
+| Categories | `cr4fc_category` | `cr4fc_categories` | Read | Client | `CategoryFilter.tsx` | None |
 
-**Output**: Complete integration manifest listing all tables, their operations, referencing files, and existing service status
+**Output**: Complete integration manifest listing all tables, their operations, boundary classification, referencing files, and existing service status
+
+### 2.4 Classify Operation Boundaries
+
+For every write operation identified in 2.3, classify whether it belongs on the **client** or the **server**. This is not optional — skipping this step leads to race conditions, data corruption, or security holes in production.
+
+**Client-side (`/_api/` Web API)** — safe when ALL of these are true:
+
+- The operation is a simple single-record CRUD (create, read, update, delete)
+- No business invariant depends on reading a value and then writing based on it
+- No secret or elevated privilege is needed
+- Table permissions alone are sufficient to authorize the operation
+
+**Server-side (`/_api/serverlogics/`)** — required when ANY of these are true:
+
+- The operation reads a value, makes a decision, and writes back (e.g., check capacity → book → decrement)
+- Multiple records must be created/updated together with rollback on failure
+- External API calls are needed (payment gateway, email service, etc.)
+- Secrets or API keys are involved
+- The operation needs elevated privileges beyond the user's web role
+- Fresh (non-cached) data is needed via `skipCache`
+
+**Custom API plugin (`InvokeCustomApi`)** — required when:
+
+- The server logic operation needs **true atomic transactions** (all-or-nothing across multiple Dataverse records)
+- The operation needs privileges beyond the S2S application identity
+
+See `serverlogic-overview.md` for server logic patterns and `../../dataverse-solution-web-api/resources/logic-custom-api-plugins.md` for Custom API plugin guidance.
+
+Update the manifest's **Boundary** column accordingly before presenting to the user in Phase 3.
 
 ---
 
@@ -155,12 +187,15 @@ Show the user:
 
 1. The tables that were identified for Web API integration
 2. For each table: which files reference it, what operations are needed
-3. Whether a shared API client already exists or needs to be created
-4. Any tables that were skipped (already have services)
+3. **The boundary classification for each operation** — which operations will use client-side `/_api/` CRUD, which need Server Logic endpoints (`/_api/serverlogics/`), and which need a C# Custom API plugin for transactional guarantees
+4. Whether a shared API client already exists or needs to be created
+5. Any tables that were skipped (already have services)
+
+> **The boundary classification must be explicitly presented.** Do not silently default everything to client-side. If the user disagrees with a classification (e.g., they want a simple create to go through server logic for audit reasons), update the manifest before proceeding.
 
 ### 3.2 Confirm Tables
 
-Use `vscode/askQuestions` to confirm:
+Use `AskUserQuestion` to confirm:
 
 | Question | Options |
 |----------|---------|
@@ -180,7 +215,7 @@ If the user selects specific tables or adds more, update the integration manifes
 
 ### 4.1 Invoke Agent Per Table
 
-For each table, use `runSubagent` to invoke a subagent that follows `resources/agent-webapi-integration.md`:
+For each table, use the `Agent` tool (`subagent_type: "general-purpose"`) to invoke a subagent that follows `agent-webapi-integration.md`:
 
 **Prompt template for the agent:**
 
@@ -188,13 +223,14 @@ For each table, use `runSubagent` to invoke a subagent that follows `resources/a
 >
 > - Table logical name: `[logical_name]`
 > - Entity set name: `[entity_set_name]`
-> - Operations needed: [read/create/update/delete]
+> - **Client-side operations**: [read/create/update/delete — only those classified as Client in the manifest]
+> - **Server-side operations**: [list any operations classified as Server Logic or Custom API, with a brief description of why — e.g., 'Purchase: validate stock + create order + decrement inventory → server logic with Custom API for atomicity']
 > - Framework: React
 > - Project root: [path]
 > - Source files referencing this table: [list of files]
 > - Data model manifest path: [path to .datamodel-manifest.json if available]
 >
-> Create the TypeScript types, CRUD service layer, and React hooks. Replace any mock data or placeholder API calls in the referencing source files with the new service."
+> Create the TypeScript types, CRUD service layer, and React hooks for **client-side operations**. For **server-side operations**, create a service function that calls `/_api/serverlogics/<name>` using the `callServerLogic` wrapper from `src/shared/serverLogicClient.ts` (see `serverlogic-overview.md` for the client wrapper pattern). Do NOT implement server-side operations as direct `/_api/` CRUD calls. Replace any mock data or placeholder API calls in the referencing source files with the new service."
 
 ### 4.2 Process Tables Sequentially
 
@@ -283,7 +319,7 @@ Present a table summarizing the verification:
 
 The permissions agent requires the `.powerpages-site` folder. If it doesn't exist:
 
-Use `vscode/askQuestions`:
+Use `AskUserQuestion`:
 
 | Question | Options |
 |----------|---------|
@@ -295,7 +331,7 @@ Use `vscode/askQuestions`:
 
 ### 5.2 Choose Permissions Source
 
-Ask the user how they want to define the permissions using the `vscode/askQuestions` tool:
+Ask the user how they want to define the permissions using the `AskUserQuestion` tool:
 
 **Question**: "How would you like to define the Web API permissions for your site?"
 
@@ -324,7 +360,7 @@ If the user chooses to upload an existing diagram:
 
 4. Generate a Mermaid flowchart from the parsed data (if the user provided an image or text) for visual confirmation.
 
-5. Present the parsed permissions plan to the user for approval using `vscode/askQuestions`:
+5. Present the parsed permissions plan to the user for approval using `AskUserQuestion`:
 
    | Question | Options |
    |----------|---------|
@@ -338,7 +374,7 @@ If the user chooses to let the Web API Permissions Architect figure it out, proc
 
 ### 5.3 Invoke Permissions Agent
 
-Use `runSubagent` to invoke a subagent that follows `resources/agent-webapi-permissions.md`:
+Use the `Agent` tool (`subagent_type: "general-purpose"`) to invoke a subagent that follows `agent-webapi-permissions.md`. (If the `Agent` tool is not available — e.g. you are running as a subagent such as the Developer — do this work inline, sequentially.)
 
 **Prompt:**
 
@@ -403,7 +439,7 @@ Present a summary of everything that was done:
 
 ### 7.3 Ask to Deploy
 
-Use `vscode/askQuestions`:
+Use `AskUserQuestion`:
 
 | Question | Options |
 |----------|---------|
@@ -428,11 +464,54 @@ After deployment (or if skipped), remind the user:
 
 ---
 
+## Phase 8: Audit Permissions
+
+**Goal**: Verify that all table permissions are correctly configured in Dataverse before the site is considered done
+
+> **This phase is mandatory.** Do NOT skip it. Permission misconfigurations (NULL `mspp_entitylogicalname`, missing M2M web role associations, missing append/appendto, overly broad Global scope) are the most common production blockers and are invisible until users hit 403 errors.
+
+**Actions**:
+
+### 8.1 Run the Audit
+
+Follow the `audit-permissions.md` workflow. This queries Dataverse directly for the live state of:
+
+- Table permissions (`mspp_entitypermissions`) and their M2M web role associations
+- Site settings (`Webapi/<table>/enabled`, `Webapi/<table>/fields`)
+- Relationship metadata for parent-scope validation
+
+Run the full A–K per-table checklist and cross-table validation against the site code analyzed in Phase 2.
+
+### 8.2 Present Findings
+
+Present the audit results to the user with severity-graded findings. Common issues caught at this stage:
+
+| Issue | Severity | Cause |
+|-------|----------|-------|
+| `mspp_entitylogicalname` is NULL | Critical | PAC CLI bug — `pac pages upload-code-site` leaves it blank |
+| No M2M web role associations | Critical | PAC CLI strips `adx_entitypermission_webrole` on deploy |
+| Global scope with write/delete | Warning | Should be narrowed to Contact or Parent scope |
+| Missing append/appendto | Critical | Lookup bindings will fail with 403 |
+| Missing `$expand` read permission | Critical | Expanded tables need their own read permission |
+
+### 8.3 Fix Issues
+
+If critical or warning findings exist:
+
+1. **Ask the user** if they want to fix the issues now
+2. If yes, use the Web API Permissions Architect agent (`agent-webapi-permissions.md`) to patch the permissions via Dataverse API
+3. After fixes, **re-run the audit** to confirm all issues are resolved
+4. If the site was already deployed, remind the user that permission fixes via API take effect immediately (no re-deploy needed for `mspp_entitypermissions` and `mspp_entitypermission_webrole` changes)
+
+**Output**: All permissions verified correct, or fixes applied and re-verified
+
+---
+
 ## Important Notes
 
 ### Throughout All Phases
 
-- **Use `manage_todo_list`** to track progress at every phase
+- **Use the task list (`TaskCreate` / `TaskUpdate`)** to track progress at every phase
 - **Ask for user confirmation** at key decision points (see list below)
 - **Process tables sequentially** — never in parallel, because the shared API client and shared files create ordering dependencies
 - **Commit guidance is opt-in** — suggest milestone commits only when requested
@@ -446,10 +525,11 @@ After deployment (or if skipped), remind the user:
 4. At Phase 6.2: Choose permissions source (upload diagram or let the Web API Permissions Architect analyze)
 5. At Phase 6.3/6.4: Approve permissions plan (via user review for Path A, or plan mode within the agent for Path B)
 6. At Phase 7.2: Deploy now or deploy later
+7. At Phase 8.3: Fix audit findings now or defer
 
 ### Progress Tracking
 
-Before starting Phase 1, create a task list with all phases using `manage_todo_list`:
+Before starting Phase 1, create a task list with all phases using `TaskCreate`:
 
 | Task subject | activeForm | Description |
 |-------------|------------|-------------|
@@ -461,7 +541,7 @@ Before starting Phase 1, create a task list with all phases using `manage_todo_l
 | Setup permissions | Configuring permissions and site settings | Choose permissions source (upload diagram or Web API Permissions Architect), create YAML files, provide optional commit guidance |
 | Review and deploy | Reviewing summary and deploying | Present summary, ask about deployment, provide post-deploy guidance |
 
-Mark each task `in_progress` when starting it and `completed` when done via `manage_todo_list`. This gives the user visibility into progress and keeps the workflow deterministic.
+Mark each task `in_progress` when starting it and `completed` when done via `TaskUpdate`. This gives the user visibility into progress and keeps the workflow deterministic.
 
 ---
 

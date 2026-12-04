@@ -1,9 +1,9 @@
 # Dataverse MCP Server Setup
 
-Configure the Microsoft Dataverse MCP server to give GitHub Copilot direct access to your Dataverse environment for querying tables, reading/writing records, and exploring schema — all via natural language.
+Configure the Microsoft Dataverse MCP server to give Claude Code direct access to your Dataverse environment for querying tables, reading/writing records, and exploring schema — all via natural language.
 
 **Package:** `@microsoft/dataverse` (npm)
-**Transport:** HTTP (Copilot connects to the Dataverse MCP endpoint directly)
+**Transport:** local stdio proxy (`npx @microsoft/dataverse mcp <ENV_URL>`) that forwards to the Dataverse MCP endpoint and handles sign-in
 
 ---
 
@@ -49,7 +49,9 @@ The `read_query` tool uses Dataverse SQL, which does **NOT** support:
 - **Node.js 18+** installed (`node --version`)
 - **PAC CLI** authenticated to the target environment (`pac env who`)
 - **Azure AD admin consent** granted for the MCP client app (one-time per tenant)
-- **MCP client allowed** in the environment settings (one-time per environment)
+- **MCP client enabled** in the environment's admin-center settings (one-time per environment)
+
+> The admin-portal side of this (which client to enable, the app IDs, roles, preview endpoint, and cost/security notes) is consolidated in [`../../dataverse-prerequisites/resources/admin-portal-settings.md`](../../dataverse-prerequisites/resources/admin-portal-settings.md) §A. Steps 4–5 below are the short version.
 
 ---
 
@@ -77,42 +79,40 @@ Use GA unless you specifically need preview features.
 
 ---
 
-## Step 3 — Configure for GitHub Copilot
+## Step 3 — Configure for Claude Code
 
-### Option A: Global (all projects)
+Claude Code connects through the **local proxy** (`@microsoft/dataverse`), which signs in as the
+**Dataverse CLI** client. (The direct HTTP option some guides show is tied to the GitHub Copilot
+client registration and is not used here.)
 
-Create or update `~/.copilot/mcp-config.json`:
+### Option A: User scope (all your projects)
+
+```bash
+claude mcp add --scope user dataverse -- npx -y @microsoft/dataverse mcp "https://<org>.crm.dynamics.com"
+```
+
+### Option B: Project scope (shared with the team via `.mcp.json`)
+
+```bash
+claude mcp add --scope project dataverse -- npx -y @microsoft/dataverse mcp "https://<org>.crm.dynamics.com"
+```
+
+This writes `.mcp.json` in the project root:
 
 ```json
 {
   "mcpServers": {
-    "DataverseMcp": {
-      "type": "http",
-      "url": "https://<org>.crm.dynamics.com/api/mcp"
+    "dataverse": {
+      "command": "npx",
+      "args": ["-y", "@microsoft/dataverse", "mcp", "https://<org>.crm.dynamics.com"]
     }
   }
 }
 ```
 
-### Option B: Project-scoped
+**Naming convention:** Use `dataverse-<orgid>` to distinguish multiple environments (e.g., `dataverse-orgfbb52bb7`).
 
-Create `.vscode/mcp.json` in your workspace root:
-
-```json
-{
-  "servers": {
-    "DataverseMCPServer": {
-      "url": "https://<org>.crm.dynamics.com/api/mcp",
-      "type": "http"
-    }
-  },
-  "inputs": []
-}
-```
-
-**Naming convention:** Use `DataverseMCPServer<orgid>` to distinguish multiple environments (e.g., `DataverseMCPServerorgfbb52bb7`).
-
-> **IMPORTANT:** Restart your editor after adding the configuration for MCP tools to become available.
+> **IMPORTANT:** Start a new Claude Code session (or run `/mcp` to reconnect) after adding the server. `claude mcp list` shows whether it connected.
 
 ---
 
@@ -120,41 +120,47 @@ Create `.vscode/mcp.json` in your workspace root:
 
 The MCP client app registration must be granted admin consent on the Azure AD tenant. This requires an **Azure AD Global Admin or Privileged Role Admin**.
 
-The MCP Client ID for GitHub Copilot is: `aebc6443-996d-45c2-90f0-388ff96faa56`
+Use the client ID that matches your connection method:
+
+| Connection method | Client | App ID |
+|---|---|---|
+| Local proxy (`npx @microsoft/dataverse`) — **used by Claude Code** | Dataverse CLI | `0c412cc3-0dd6-449b-987f-05b053db9457` |
+| Direct HTTP config (`"type":"http"`, `.../api/mcp`) — GitHub Copilot only | Microsoft GitHub Copilot | `aebc6443-996d-45c2-90f0-388ff96faa56` |
 
 Open this URL in a browser and click **Accept**:
 
 ```
-https://login.microsoftonline.com/{TENANT_ID}/adminconsent?client_id=aebc6443-996d-45c2-90f0-388ff96faa56
+https://login.microsoftonline.com/{TENANT_ID}/adminconsent?client_id={CLIENT_ID}
 ```
 
-Replace `{TENANT_ID}` with your Azure AD tenant ID (find it via `az account show --query tenantId -o tsv` or `pac env who`).
+Replace `{TENANT_ID}` with your Azure AD tenant ID (find it via `az account show --query tenantId -o tsv` or `pac env who`) and `{CLIENT_ID}` with the app ID from the table.
 
 This is a **one-time** action per tenant — once done, it applies to all Dataverse environments in that tenant.
 
 ---
 
-## Step 5 — Allow the MCP Client in the Environment (One-Time Per Environment)
+## Step 5 — Enable the MCP Client in the Environment (One-Time Per Environment)
 
-Each Dataverse environment must explicitly allow the MCP client. This does **NOT** require Azure AD admin — any user with **System Administrator** role can do this.
+Each environment must explicitly enable your client. The **Microsoft Copilot Studio** client is enabled by default; every other client (including the Dataverse CLI proxy that Claude Code uses) must be turned on. This requires the **Power Platform Administrator** role.
 
-### Via Power Platform Admin Center (Recommended)
+### Via Power Platform Admin Center
 
 1. Go to [Power Platform Admin Center](https://admin.powerplatform.microsoft.com/)
-2. Select **Environments** → click your environment
+2. Select **Manage** → **Environments** → open your environment
 3. Click **Settings** in the top toolbar
 4. Expand **Product** → click **Features**
-5. Scroll to the **MCP Server** section
-6. Toggle **Enable MCP Server** to **On**
-7. Under **Allowed clients**, click **Add client**
-8. Paste the MCP Client ID: `aebc6443-996d-45c2-90f0-388ff96faa56`
-9. Click **Save**
+5. Under **Dataverse Model Context Protocol**, confirm **Allow MCP clients to interact with Dataverse MCP server** is **On** (On by default). For the `/api/mcp_preview` endpoint, also turn on the **(Preview version)** toggle.
+6. Click **Advanced Settings**
+7. Open the client record that matches your connection method — **Dataverse CLI** (`npx @microsoft/dataverse` proxy, used by Claude Code). If it isn't listed, add it manually with any name and the app ID from Step 4.
+8. Set **Is Enabled** to **Yes** → **Save & Close**
+
+> Users also need a **Dataverse security role** in the environment — the MCP server enforces row-level security, so a role-less user gets nothing back.
 
 ---
 
 ## Step 6 — Validate the Connection
 
-After restarting your editor, verify MCP is working:
+After starting a new Claude Code session, verify MCP is working:
 
 ### Programmatic Validation
 
@@ -164,12 +170,12 @@ npx @microsoft/dataverse mcp "https://<org>.crm.dynamics.com" --validate
 
 This tests both GA and Preview endpoints, verifies authentication, and reports detailed errors without starting the server.
 
-### In-Editor Test
+### In-Session Test
 
-Ask Copilot: *"List the tables in my Dataverse environment"*
+Ask Claude: *"List the tables in my Dataverse environment"*
 
 If `list_tables` is called → MCP is connected.
-If Copilot falls back to PAC CLI or Web API → check the troubleshooting section.
+If Claude falls back to PAC CLI or Web API → check `/mcp` and the troubleshooting section.
 
 ---
 
@@ -195,13 +201,13 @@ If Copilot falls back to PAC CLI or Web API → check the troubleshooting sectio
 
 | Symptom | Cause | Fix |
 |---|---|---|
-| MCP tools not appearing in Copilot | Editor not restarted after config change | Restart VS Code / reload window |
+| MCP tools not appearing in Claude Code | Session started before the server was added, or the server failed to start | Run `/mcp` to see status and reconnect; check `claude mcp list` |
 | Auth error on MCP connect | Admin consent not granted | Run admin consent URL from Step 4 |
-| "Client not allowed" error | MCP client not added to environment | Add client ID in Admin Center (Step 5) |
+| "Client not allowed" error | MCP client not enabled in environment | Enable the client in Advanced Settings → Is Enabled = Yes (Step 5) |
 | `list_tables` returns empty | Wrong environment URL | Verify URL matches `pac env who` output |
 | `create_record` timeout | Metadata propagation delay | Wait 5s after table/column creation, then retry |
 | `read_query` syntax error | Unsupported SQL feature | See SQL limitations above; use Web API `$filter` instead |
-| Config file not found | Wrong path | Global: `~/.copilot/mcp-config.json`; Project: `.vscode/mcp.json` |
+| Server not listed | Added in a different scope or folder | `claude mcp list`; project scope lives in `.mcp.json` at the project root |
 
 ### Column Name Normalization
 

@@ -194,7 +194,7 @@ Create `src/shared/powerPagesApi.ts` — a centralized fetch wrapper shared by a
 
 Read the complete file template:
 
-Reference: `resources/webapi-core-client.md`
+Reference: `webapi-core-client.md`
 
 ---
 
@@ -202,7 +202,7 @@ Reference: `resources/webapi-core-client.md`
 
 Create TypeScript type definitions for the target table. Place them following existing project conventions. If no convention exists, use `src/types/<tableName>.ts`. Define the raw OData entity interface, clean domain type, option set constants, create/update input types, and an entity-to-domain mapper function. Follow the lookup property rules for retrieval (`_value` GUID property in `$select`, Navigation Property in `$expand`) vs mutation (`@odata.bind` on Navigation Property).
 
-Reference: `resources/webapi-service-patterns.md` — see "Entity Types (Step 4)" section.
+Reference: `webapi-service-patterns.md` — see "Entity Types (Step 4)" section.
 
 ---
 
@@ -210,7 +210,20 @@ Reference: `resources/webapi-service-patterns.md` — see "Entity Types (Step 4)
 
 Create a service module with CRUD operations for the target table. Place it following project conventions. Default: `src/shared/services/<tableName>Service.ts`. Implement list (paginated with `$top` + `@odata.nextLink`), get by ID, create (POST with `Prefer: return=representation` + Location header fallback), update (PATCH with `If-Match: *`), delete, and optionally M:N sync, count, aggregation, and file/image column operations.
 
-Reference: `resources/webapi-service-patterns.md` — see "Service Layer (Step 5)" section.
+### 5.1 Server-Side Operations
+
+If the parent workflow specifies **server-side operations** for this table, do NOT implement those as direct `/_api/` CRUD calls. Instead:
+
+1. **Check for `src/shared/serverLogicClient.ts`** — if it doesn't exist, create it using the wrapper pattern from `serverlogic-overview.md` (see "Calling Server Logic from a React SPA").
+2. **Create a service function** that calls `/_api/serverlogics/<name>` via `callServerLogic()` for each server-side operation.
+3. **Name the server logic** based on the operation (e.g., `purchase-product`, `reserve-booking`). Document the expected server logic name so it can be created in Power Pages Design Studio.
+4. **Add a TODO comment** at the top of the service file listing which server logic endpoints need to be created and what they should do — the actual server-side JavaScript must be authored separately via `serverlogic-overview.md`.
+
+If the operation requires **Custom API plugin** for atomic transactions, the service function should still call `/_api/serverlogics/<name>` — the server logic JavaScript will delegate to `InvokeCustomApi` internally. Document this in the TODO comment.
+
+Reference: `serverlogic-overview.md` for the full server logic API and patterns.
+
+Reference: `webapi-service-patterns.md` — see "Service Layer (Step 5)" section.
 
 ---
 
@@ -218,7 +231,7 @@ Reference: `resources/webapi-service-patterns.md` — see "Service Layer (Step 5
 
 Create React custom hooks for reactive data fetching (+ DataverseImage component for image columns).
 
-Reference: `resources/webapi-service-patterns.md` — see "Framework Hooks (Step 6)" section.
+Reference: `webapi-service-patterns.md` — see "Framework Hooks (Step 6)" section.
 
 ---
 
@@ -546,6 +559,8 @@ Only create this if the site's UI shows/hides controls based on user roles.
 35. **Fields site setting rejects `_value` names** — Adding `_cr4fc_category_value` to `Webapi/<table>/fields` causes 400 "key not in dictionary". Add the **navigation property name** (e.g., `cr4fc_Category`) to the fields list instead.
 36. **Contact-scoped EP does NOT auto-populate contact lookup on POST** — When creating records under a Contact-scoped table permission, Power Pages does NOT automatically set the contact lookup field. You must explicitly include `NavigationProperty@odata.bind: /contacts(<contactId>)` in the POST body to link the record to the current user's contact.
 37. **`Prefer: odata.include-annotations='*'`** — The wildcard `'*'` can be used as a shorthand instead of specifying individual annotation types like `OData.Community.Display.V1.FormattedValue`. The wildcard returns all available annotations including formatted values for option sets and lookups.
+38. **Parental/Contact (multi-level) scoped GET returns `0x80040216` — use FetchXML-in-OData** — A `GET /_api/<set>` on a table whose permission uses a **multi-level scope** (Parent, or Contact via a relationship hop) fails with `{"code":"9004010D","cdscode":"0x80040216","message":"Common Data Service error occurred."}`. This is a documented Power Pages OData→query translation bug for scoped GETs — the underlying scope FetchXML itself is valid. **Fix:** issue the same query as FetchXML through the OData endpoint: `GET /_api/<set>?fetchXml=<urlencoded>` (use the lookup's **logical** name, e.g. `zava_servicevendor`, NOT the `_value` form). The response is normal OData shape so existing mappers work, and the **scope is still enforced server-side**. Single-level Contact scope (direct reverse relationship) does NOT hit this — only multi-level Parent/Contact does.
+39. **NEVER use `disableodatafilter` to “fix” a scoped-GET error (SECURITY)** — The `Webapi/<table>/disableodatafilter` site setting does not merely resolve `0x80040216`; it **bypasses the table-permission scope entirely** and returns ALL rows unscoped (e.g. one vendor's portal suddenly lists every vendor's records — a data leak). The portal also treats the setting's mere *existence* as enabled — a value of `false` still disables the filter; only **deleting** the record removes the effect. Always use FetchXML-in-OData (rule 38), which preserves the scope.
 
 ---
 

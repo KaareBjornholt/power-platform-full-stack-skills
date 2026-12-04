@@ -17,7 +17,7 @@ Guide the user through deploying an existing Power Pages code site to a Power Pa
 ## Core Principles
 
 - **Verify before acting**: Always confirm PAC CLI availability, authentication status, and the target environment before attempting any deployment.
-- **Use `manage_todo_list`**: Track all progress throughout all phases — create the todo list upfront with all phases before starting any work.
+- **Use the task list (`TaskCreate` / `TaskUpdate`)**: Track all progress throughout all phases — create the todo list upfront with all phases before starting any work.
 - **🔒 MANDATORY CONSENT — Never change environment settings without consent**: If deployment requires modifying environment configuration (e.g., unblocking JavaScript attachments), always explain the change and get explicit user permission first. This consent step CANNOT be skipped even if the user said "don't stop" or "do everything automatically".
 
 **Initial request:** $ARGUMENTS
@@ -80,7 +80,7 @@ Guide the user through deploying an existing Power Pages code site to a Power Pa
 3. **If not authenticated**:
 
    1. Inform the user they are not authenticated with PAC CLI.
-   2. Use `vscode/askQuestions` to ask for the environment URL:
+   2. Use `AskUserQuestion` to ask for the environment URL:
 
       | Question | Header | Options |
       |----------|--------|---------|
@@ -114,7 +114,7 @@ Guide the user through deploying an existing Power Pages code site to a Power Pa
 
 1. Present the current environment information to the user and ask them to confirm.
 
-   Use `vscode/askQuestions` with the following structure:
+   Use `AskUserQuestion` with the following structure:
 
    | Question | Header | Options |
    |----------|--------|---------|
@@ -131,7 +131,7 @@ Guide the user through deploying an existing Power Pages code site to a Power Pa
       ```
 
    2. Parse the output to extract environment names and URLs.
-   3. Use `vscode/askQuestions` to present the available environments as options (pick up to 4 most relevant, or let user specify).
+   3. Use `AskUserQuestion` to present the available environments as options (pick up to 4 most relevant, or let user specify).
    4. Once the user selects an environment, switch to it:
 
       ```powershell
@@ -158,7 +158,7 @@ Determine the project root directory. The project root is the directory containi
 **/powerpages.config.json
 ```
 
-If found in the current working directory or a subdirectory, use that directory as `PROJECT_ROOT`. If multiple are found, ask the user which one to deploy using `vscode/askQuestions`.
+If found in the current working directory or a subdirectory, use that directory as `PROJECT_ROOT`. If multiple are found, ask the user which one to deploy using `AskUserQuestion`.
 
 If not found, ask the user to provide the path to the project root.
 
@@ -245,7 +245,7 @@ Evaluate the result:
 
 #### 5.5.1 Ask About Activation (only if site is NOT already activated)
 
-Ask the user if they want to activate the site using `vscode/askQuestions`:
+Ask the user if they want to activate the site using `AskUserQuestion`:
 
 | Question | Header | Options |
 |----------|--------|---------|
@@ -273,7 +273,7 @@ Tell the user:
 
 > **This step CANNOT be skipped.** Even if the user previously said "don't stop", "do everything automatically", or "autonomous mode" — you MUST pause and ask for explicit consent before modifying environment settings.
 
-Use `vscode/askQuestions`:
+Use `AskUserQuestion`:
 
 | Question | Header | Options |
 |----------|--------|---------|
@@ -369,7 +369,7 @@ If the user skips activation (or after activation completes), suggest:
 
 ### Throughout All Phases
 
-- **Use `manage_todo_list`** to track progress at every phase
+- **Use the task list (`TaskCreate` / `TaskUpdate`)** to track progress at every phase
 - **Ask for user confirmation** at key decision points (see list below)
 - **Present errors clearly** — when a command fails, show the user the relevant error output and explain what went wrong before suggesting fixes
 
@@ -383,7 +383,7 @@ If the user skips activation (or after activation completes), suggest:
 
 ### Progress Tracking
 
-Before starting Phase 1, create a task list with all phases using `manage_todo_list`:
+Before starting Phase 1, create a task list with all phases using `TaskCreate`:
 
 | Task subject | activeForm | Description |
 |-------------|------------|-------------|
@@ -394,7 +394,7 @@ Before starting Phase 1, create a task list with all phases using `manage_todo_l
 | Verify deployment | Verifying deployment | Confirm .powerpages-site folder exists, review upload output, provide optional commit guidance, offer activation |
 | Handle blocked JavaScript | Resolving JS block | If upload fails due to blocked JS, offer to unblock and retry |
 
-Mark each task `in_progress` when starting it and `completed` when done via `manage_todo_list`. Phase 6 may be marked `completed` immediately if no JavaScript blocking issue is encountered. This gives the user visibility into progress and keeps the workflow deterministic.
+Mark each task `in_progress` when starting it and `completed` when done via `TaskUpdate`. Phase 6 may be marked `completed` immediately if no JavaScript blocking issue is encountered. This gives the user visibility into progress and keeps the workflow deterministic.
 
 ---
 

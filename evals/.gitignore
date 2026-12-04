@@ -1,0 +1,15 @@
+# waza artifacts — every run writes here (structured results, sessions, junit, transcripts)
+.waza-cache/
+results/
+*.results.json
+summary.json
+
+# transcripts / snapshots / session logs (also covered by results/, kept for stray runs)
+transcripts/
+snapshots/
+*.session.ndjson
+*.session.jsonl
+junit/
+
+# node
+node_modules/

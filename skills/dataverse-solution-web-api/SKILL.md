@@ -1,6 +1,6 @@
 ---
 name: dataverse-solution-web-api
-description: Expert guidance for the Microsoft Dataverse Web API metadata and schema management. Programmatically create tables, columns, relationships, forms, views, app modules, and sitemaps using OData v4.0 RESTful endpoints. Treats application structure as code. Also covers the Dataverse MCP server for natural language queries and CRUD via GitHub Copilot. Triggers on "dataverse api", "web api", "create table", "EntityDefinitions", "AttributeMetadata", "RelationshipDefinitions", "POST /EntityDefinitions", "PublishXml", "dataverse schema", "programmatic schema", "api metadata", "dataverse mcp", "mcp server", "dataverse mcp server", "@microsoft/dataverse", "mcp setup", "mcp dataverse".
+description: Expert guidance for the Microsoft Dataverse Web API metadata and schema management. Programmatically create tables, columns, relationships, forms, views, app modules, and sitemaps using OData v4.0 RESTful endpoints. Treats application structure as code. Also covers the Dataverse MCP server for natural language queries and CRUD from Claude Code. Triggers on "dataverse api", "web api", "create table", "EntityDefinitions", "AttributeMetadata", "RelationshipDefinitions", "POST /EntityDefinitions", "PublishXml", "dataverse schema", "programmatic schema", "api metadata", "dataverse mcp", "mcp server", "dataverse mcp server", "@microsoft/dataverse", "mcp setup", "mcp dataverse".
 user-invocable: true
 ---
 
@@ -63,6 +63,7 @@ You are an expert in the Microsoft Dataverse Web API, specifically the metadata 
 | Create business rule | POST | `/workflows` (Category=2) |
 | Create environment variable | POST | `/environmentvariabledefinitions` |
 | Create custom API | POST | `/customapis` |
+| Invoke any bound action (`Train`, `PublishAIConfiguration`, `Assign`, etc.) on a record | POST | `/{entitySet}({id})/Microsoft.Dynamics.CRM.{Action}` — see `resources/odata-bound-actions.md` |
 
 ## Workflow: Building a Dataverse Schema from Scratch
 
@@ -130,7 +131,7 @@ Read `resources/ui-views-queries.md` for FetchXML + LayoutXML construction.
 
 ### Step 6 -- Create Forms
 
-Read `resources/ui-forms.md` for FormXml schema and programmatic form generation.
+Read `resources/ui-forms.md` for FormXml schema and programmatic form generation, and **follow its [Form Design Best Practices](resources/ui-forms.md#form-design-best-practices)** (the single source of MDA form-layout guidance). Implement the UX Designer's per-table form spec faithfully rather than emitting a default flat form.
 
 ### Step 7 -- Build the App Module
 
@@ -182,5 +183,6 @@ Read `resources/ops-publishing.md` for selective vs full publishing and Validate
 - `resources/odata-common.md` -- Shared OData conventions, URL patterns, header requirements, error handling
 - `resources/odata-table-creation.md` -- OData API patterns for creating and managing Dataverse tables
 - `resources/odata-record-operations.md` -- OData CRUD patterns for Dataverse records
+- `resources/odata-bound-actions.md` -- Generic pattern for invoking bound/unbound actions (`PublishXml`, `Train`, `ValidateApp`, `WinOpportunity`, etc.); EDM `$metadata` XML discovery; async polling; cross-ref to MCP App custom-tool authoring
 - `resources/schema-datamodel-manifest.md` -- Data model manifest schema for declarative schema definitions
 - `resources/design-gotchas.md` -- OData runtime gotchas: system fields, booleans, lookups, dates, PATCH vs PUT

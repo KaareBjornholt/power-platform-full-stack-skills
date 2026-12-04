@@ -17,7 +17,7 @@ Create web roles for a Power Pages code site. Web roles define the permissions a
 
 ## Core Principles
 
-- **Use `manage_todo_list`**: Track all progress throughout all phases — create the todo list upfront with all phases before starting any work.
+- **Use the task list (`TaskCreate` / `TaskUpdate`)**: Track all progress throughout all phases — create the todo list upfront with all phases before starting any work.
 - **Always generate proper UUIDs**: Never generate UUIDs manually — always use `node -e "console.log(require('crypto').randomUUID())"` to produce valid UUID v4 values for each web role.
 - **Preserve uniqueness constraints**: Only one role can have `anonymoususersrole: true` and only one can have `authenticatedusersrole: true`. Always check existing roles before setting these flags.
 
@@ -88,7 +88,7 @@ For existing sites (especially those reusing a previously provisioned website), 
 
    > "The `.powerpages-site` folder was not found. This folder is created when the site is first deployed to Power Pages. I'll deploy your site first, and then we can create web roles."
 
-   Use `vscode/askQuestions` to confirm:
+   Use `AskUserQuestion` to confirm:
 
    | Question | Options |
    |----------|---------|
@@ -151,7 +151,7 @@ For existing sites (especially those reusing a previously provisioned website), 
 
 **Actions**:
 
-1. Based on the site's purpose and the existing roles, suggest appropriate web roles. Use `vscode/askQuestions` to confirm with the user.
+1. Based on the site's purpose and the existing roles, suggest appropriate web roles. Use `AskUserQuestion` to confirm with the user.
 
    Common web roles for Power Pages sites include:
    - **Administrators** — Full access to site management
@@ -299,7 +299,7 @@ After deploying web roles, they must be associated with table permissions to tak
 
 ### Progress Tracking
 
-Before starting Phase 1, create a task list with all phases using `manage_todo_list`:
+Before starting Phase 1, create a task list with all phases using `TaskCreate`:
 
 | Task subject | activeForm | Description |
 |-------------|------------|-------------|
@@ -310,7 +310,7 @@ Before starting Phase 1, create a task list with all phases using `manage_todo_l
 | Verify web roles | Verifying web roles | Validate all files exist, have valid UUIDs, and uniqueness constraints are satisfied |
 | Review and deploy | Reviewing and deploying | Present summary of created roles and offer deployment |
 
-Mark each task `in_progress` when starting it and `completed` when done via `manage_todo_list`. This gives the user visibility into progress and keeps the workflow deterministic.
+Mark each task `in_progress` when starting it and `completed` when done via `TaskUpdate`. This gives the user visibility into progress and keeps the workflow deterministic.
 
 ---
 

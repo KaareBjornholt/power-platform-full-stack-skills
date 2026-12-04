@@ -1,6 +1,6 @@
 # Spawn Templates
 
-Every `runSubagent` call from an orchestrator agent MUST use a structured prompt. This
+Every `Agent` tool call from the orchestrator (the main session) MUST use a structured prompt. This
 ensures consistent sub-agent behavior regardless of which agent is spawned. The
 orchestrator fills in each field from the state file — sub-agents should never need to
 find their own context.
@@ -15,7 +15,7 @@ You are the {Agent Name} on this project.
 PROJECT CONTEXT:
 - Build path: {code-app | power-pages | hybrid}
 - Current phase: {currentPhase from active session}
-- State file: .copilot/state/consultant.json (session: {activeSessionId})
+- State file: .pp-state/consultant.json (session: {activeSessionId})
 
 DECISIONS MADE SO FAR:
 {list immutableDecisions from state, e.g.:
@@ -46,9 +46,10 @@ LESSONS LEARNED (from prior sessions — avoid these pitfalls):
 Or "No lessons recorded yet."}
 
 AVAILABLE TOOLS:
-{list MCP tool prefixes detected in this session, e.g.:
-- azure-mcp/* — Azure resource management
-- playwright/* — Browser automation
+{list MCP servers detected in this session (tools named mcp__<server>__*), e.g.:
+- playwright (mcp__…playwright__browser_*) — Browser automation
+- microsoft-docs (mcp__…microsoft-docs__*) — Microsoft Learn documentation
+- dataverse (mcp__dataverse__*) — Dataverse MCP, if the user configured it
 Or "Standard tools only — no MCP servers detected."}
 
 INPUT ARTIFACTS:

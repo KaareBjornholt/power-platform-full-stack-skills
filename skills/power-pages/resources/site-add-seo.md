@@ -81,7 +81,7 @@ Build a list of all routes (e.g., `/`, `/about`, `/contact`, `/blog`).
 
 ### Actions
 
-Use `vscode/askQuestions` to collect SEO preferences:
+Use `AskUserQuestion` to collect SEO preferences:
 
 #### Call 1
 
@@ -119,7 +119,7 @@ Present the SEO additions that will be made as a clear, inline summary:
 3. **Meta tags to add to index.html** — title, description, viewport, charset, Open Graph, Twitter Card
 4. **Favicon** — link tag and placeholder SVG
 
-After presenting the plan, use `vscode/askQuestions` to get approval:
+After presenting the plan, use `AskUserQuestion` to get approval:
 
 | Question | Header | Options |
 |----------|--------|---------|
@@ -343,7 +343,7 @@ After the summary, suggest:
 
 ### Progress Tracking
 
-Use `manage_todo_list` at the start to track each phase:
+Use the task list (`TaskCreate` / `TaskUpdate`) at the start to track each phase:
 
 | Task | Description |
 |------|-------------|
@@ -355,7 +355,7 @@ Use `manage_todo_list` at the start to track each phase:
 | Phase 6 | Add meta tags, Open Graph, and favicon |
 | Phase 7 | Verify via `browser-automation` and commit |
 
-Update each task with `manage_todo_list` as it is completed.
+Update each task with `TaskUpdate` as it is completed.
 
 ### Key Decision Points
 

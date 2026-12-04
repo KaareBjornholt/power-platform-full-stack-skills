@@ -17,7 +17,7 @@ Guide the user through creating Dataverse tables, columns, and relationships for
 ## Core Principles
 
 - **Never create without approval**: Always present the full data model proposal and get explicit user confirmation before making any Dataverse changes.
-- **Use `manage_todo_list`**: Track all progress throughout all phases — create the todo list upfront with all phases before starting any work.
+- **Use the task list (`TaskCreate` / `TaskUpdate`)**: Track all progress throughout all phases — create the todo list upfront with all phases before starting any work.
 - **Resilient execution**: Refresh tokens proactively, check for existing tables before creating, and report failures without automated rollback.
 
 **Initial request:** $ARGUMENTS
@@ -43,7 +43,7 @@ Guide the user through creating Dataverse tables, columns, and relationships for
 
 **Actions**:
 
-1. Ask the user how they want to define the data model using the `vscode/askQuestions` tool:
+1. Ask the user how they want to define the data model using the `AskUserQuestion` tool:
 
    **Question**: "How would you like to define the data model for your site?"
 
@@ -85,20 +85,20 @@ If the user chooses to let the Data Model Architect figure it out, proceed to **
 
 ## Phase 3: Invoke Data Model Architect
 
-**Goal**: Use `runSubagent` to delegate to the data-model-architect agent to autonomously analyze the site and propose a data model
+**Goal**: Use the `Agent` tool to delegate to a data-model-architect agent to autonomously analyze the site and propose a data model
 
 **Actions**:
 
-1. Use `runSubagent` to spawn a subagent that follows `resources/agent-data-model-architect.md`. The subagent autonomously:
+1. Use the `Agent` tool (`subagent_type: "general-purpose"`) to spawn a subagent that follows `resources/agent-data-model-architect.md`. The subagent autonomously:
    - Analyzes the site's source code to infer data requirements
    - Queries existing Dataverse tables via OData GET requests
    - Identifies reuse opportunities (reuse, extend, or create new)
    - Proposes a complete data model with an ER diagram
 
-2. Invoke `runSubagent` with a detailed prompt:
+2. Invoke the `Agent` tool with a detailed prompt: (If the `Agent` tool is not available — e.g. you are running as a subagent such as the Developer — do this work inline, sequentially.)
 
    ```
-   runSubagent:
+   Agent:
      description: "Data model architect"
      prompt: |
        You are the data-model-architect agent. Follow the instructions in
@@ -136,7 +136,7 @@ Present the data model proposal directly to the user as a formatted message, inc
 
 ### 4.2 Get User Approval
 
-Use `vscode/askQuestions` to get approval:
+Use `AskUserQuestion` to get approval:
 
 | Question | Header | Options |
 |----------|--------|---------|
@@ -363,7 +363,7 @@ After the summary, suggest:
 
 ### Throughout All Phases
 
-- **Use `manage_todo_list`** to track progress at every phase
+- **Use the task list (`TaskCreate` / `TaskUpdate`)** to track progress at every phase
 - **Ask for user confirmation** at key decision points (see list below)
 - **Refresh tokens proactively** — re-acquire the Azure CLI token before any batch of API calls, especially if more than a few minutes have passed
 - **Report failures without rollback** — track each creation attempt and continue with remaining items on failure
@@ -377,20 +377,20 @@ After the summary, suggest:
 
 ### Progress Tracking
 
-Before starting Phase 1, create a task list with all phases using `manage_todo_list`:
+Before starting Phase 1, create a task list with all phases using `TaskCreate`:
 
 | Task subject | activeForm | Description |
 |-------------|------------|-------------|
 | Verify prerequisites | Verifying prerequisites | Confirm PAC CLI auth, acquire Azure CLI token, verify API access |
 | Choose data model source | Choosing data model source | Ask user to upload ER diagram or let AI analyze the site |
-| Invoke data model architect | Invoking data model architect | Use runSubagent to delegate to agent to analyze site and propose data model |
+| Invoke data model architect | Invoking data model architect | Use the Agent tool to delegate to an agent to analyze site and propose data model |
 | Review and approve proposal | Reviewing proposal | Present data model proposal to user, get explicit approval |
 | Pre-creation checks | Running pre-creation checks | Refresh token, query existing tables, build creation plan |
 | Create tables and columns | Creating tables and columns | POST to OData API to create tables and columns |
 | Create relationships | Creating relationships | POST to OData API to create 1:N and M:N relationships |
 | Publish and verify | Publishing and verifying | Publish customizations, verify tables, write manifest, present summary |
 
-Mark each task `in_progress` when starting it and `completed` when done via `manage_todo_list`. This gives the user visibility into progress and keeps the workflow deterministic.
+Mark each task `in_progress` when starting it and `completed` when done via `TaskUpdate`. This gives the user visibility into progress and keeps the workflow deterministic.
 
 ---
 

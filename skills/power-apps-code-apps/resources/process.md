@@ -64,7 +64,7 @@ For tasks in the "NOT Required" column, skip Phase 1 and proceed directly to the
 
 ### Steps
 
-1. **Load skill: `team-planning`** — this is the primary planning mechanism. It orchestrates Data Modeler, UX Designer, and The Critic to debate and refine the plan. When it asks about frontend type, select **Code App**. If `runSubagent` is unavailable it falls back to single-agent structured planning.
+1. **Load skill: `team-planning`** — this is the primary planning mechanism. It orchestrates Data Modeler, UX Designer, and The Critic to debate and refine the plan. When it asks about frontend type, select **Code App**. If the `Agent` tool is unavailable it falls back to single-agent structured planning.
 
 2. **Confirm IoC development strategy.** Load skill: `ioc-development-pattern`. Note in the plan that Phase 4 builds UI against in-memory mock data first; Phase 5 swaps to real data sources one entity at a time.
 
@@ -160,7 +160,7 @@ Follow the canonical project structure from `resources/project-structure.md`.
 - [ ] npm installed — `npm --version`
 - [ ] Power Platform CLI installed — `pac`
 - [ ] PAC CLI version check — `pac --version` (must be 1.51.1 or later for `pac code add-data-source`)
-- [ ] Environment admin has enabled Code Apps
+- [ ] Code Apps enabled on the environment — `powerApps_AllowCodeApps` set via the [`power-platform-api`](../../power-platform-api/SKILL.md) skill (scripted `apply`, not a manual toggle; see `overview.md` → *Administrator Configuration*)
 
 ### Information to Gather
 
@@ -218,7 +218,7 @@ Follow the canonical project structure from `resources/project-structure.md`.
    pac code init --displayname "<App Display Name>"
    ```
 
-   This creates `power.config.json`. If `pac code init` fails with "does not allow this operation", the environment admin must enable Code Apps — see `resources/troubleshooting.md`.
+   This creates `power.config.json`. If `pac code init` fails with "does not allow this operation", enable `powerApps_AllowCodeApps` via the Power Platform API — see `resources/troubleshooting.md` and `../power-platform-api/SKILL.md`.
 
 3. **Configure Vite** — the `vite.config.ts` must include the Power Apps plugin AND relative base path:
 
@@ -262,7 +262,7 @@ Follow the canonical project structure from `resources/project-structure.md`.
    npm install react-router-dom
    ```
 
-6. **Set up project structure.** Load skill: `vite-react` — follow its feature-first layout. Add a `generated/` directory at the `src/` level (populated by `pac code add-data-source` in Phase 5 — do NOT edit it).
+6. **Set up project structure.** Load skill: `ui-vite-react` — follow its feature-first layout. Add a `generated/` directory at the `src/` level (populated by `pac code add-data-source` in Phase 5 — do NOT edit it).
 
 7. **Set up providers in App.tsx.** Load skill: `ui-fluentui-react` for `FluentProvider` setup. Load skill: `ioc-development-pattern` for `QueryClientProvider` configuration.
 
@@ -314,7 +314,7 @@ Follow the canonical project structure from `resources/project-structure.md`.
 4. **Service registry** — in `src/shared/services/`. Register all in-memory services at startup.
 5. **React Query hooks** — per entity in `src/features/[entity]/hooks/`. Query key factory, list/detail queries, mutation hooks with cache invalidation.
 6. **Feature components.** Load skill: `ui-fluentui-react`. Build list view, detail view, create/edit form, delete confirmation per entity. Build shared components (StatusBadge, EmptyState, ConfirmDialog, ErrorBanner).
-7. **Routing.** Load skill: `vite-react` — for `react-router-dom` patterns.
+7. **Routing.** Load skill: `ui-vite-react` — for `react-router-dom` patterns.
 8. **Test all CRUD flows** — list, create, read, update, delete, error handling, navigation, loading states.
 
 **Entity order:** Implement entities with no lookups first, then entities with lookups, then junction entities. Complete steps 1–6 fully per entity before moving to the next.
@@ -466,7 +466,7 @@ Read `resources/dataverse-crud-patterns.md` for complete patterns.
 
 - [ ] Phase 5 complete — all entities on real data, CRUD verified
 - [ ] `pac auth` connected to target environment — `pac auth who`
-- [ ] Environment admin has enabled Code Apps
+- [ ] Code Apps enabled on the environment — `powerApps_AllowCodeApps` set via the [`power-platform-api`](../../power-platform-api/SKILL.md) skill (scripted `apply`, not a manual toggle)
 - [ ] Solution name decided
 - [ ] `base: './'` set in `vite.config.ts`
 
@@ -537,5 +537,5 @@ Read `resources/dataverse-crud-patterns.md` for complete patterns.
 - [ ] Navigation and styling correct
 - [ ] `getContext()` returns valid data
 - [ ] README.md documents setup, dev, and deploy
-- [ ] Workflow state updated — mark deployment phase complete in `.copilot/state/*.json`
+- [ ] Workflow state updated — mark deployment phase complete in `.pp-state/*.json`
 - [ ] Version in UI footer matches `package.json` version
